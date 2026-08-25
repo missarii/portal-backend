@@ -1,0 +1,46 @@
+---
+description: Validate request inputs with class-validator DTOs and the global ValidationPipe
+globs: "**/*.ts"
+alwaysApply: false
+---
+
+# DTO Validation
+
+Validate all incoming request data with `class-validator` DTOs. Never accept untyped bodies.
+
+## Rules
+
+- Use DTO classes for `@Body()`, `@Query()`, and validated `@Param()` inputs.
+- Never use `@Body() body: any` or raw unvalidated objects.
+- Rely on the global `ValidationPipe` in `src/main.ts` (`whitelist`, `forbidNonWhitelisted`, `transform`). Do not reconfigure it per controller.
+- Put DTOs in the feature `dto/` folder. DTOs are contracts only — no side effects or business logic.
+- For **responses**, prefer typed response DTO classes + named envelopes (see `api-response-envelope.mdc`), not raw Prisma rows.
+
+## Examples
+
+```typescript
+// ❌ BAD
+@Post('login')
+login(@Body() body: any) {
+  return this.authService.login(body);
+}
+
+// ✅ GOOD
+@Post('login')
+login(@Body() dto: LoginDto) {
+  return this.authService.login(dto);
+}
+```
+
+```typescript
+// ✅ GOOD — class-validator on every field
+export class LoginDto {
+  @IsString()
+  @IsNotEmpty({ message: 'Email or Phone is required' })
+  identifier: string;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Password is required' })
+  password: string;
+}
+```

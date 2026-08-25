@@ -1,0 +1,89 @@
+---
+description: Wrap API responses in named envelopes and prefer typed response DTOs with mappers
+alwaysApply: true
+---
+
+# API Response Envelope + Response DTOs
+
+Never return a bare array or bare primitive as the HTTP body. Always wrap payloads in a JSON object with a clear resource key. Prefer **typed response DTO classes** (not raw Prisma rows) so contracts stay reusable and Swagger/ApiDog stay accurate.
+
+## Key naming
+
+- Lists → plural resource key (`categories`, `businesses`, `orders`)
+- Single entity → singular resource key (`category`, `business`, `order`)
+- Prefer the **resource-named key**. Do not invent a global `{ success, data }` wrapper unless that endpoint family already uses it.
+
+## Response DTOs (preferred)
+
+- Put response shapes in the feature `dto/` folder (e.g. `*-response.dto.ts`).
+- Use classes with `@ApiProperty` / `@ApiPropertyOptional` for Swagger.
+- Flatten Prisma nesting for clients when useful (e.g. `_count.children` → `childCount`).
+- Expose a shared Prisma `select` + `GetPayload` type when the same row shape is reused.
+- Map with static helpers like `fromPrisma` / `fromPrismaList` on the DTO.
+- Type service return values as the response DTO; annotate controllers with `@ApiOkResponse({ type: ... })`.
+
+Reference pattern: `src/portal-business/dto/business-category-response.dto.ts`
+(`BusinessCategoryItemDto`, `BusinessCategoriesListResponseDto`, `businessCategoryItemSelect`).
+
+## Examples
+
+```typescript
+// ❌ BAD — bare array as HTTP body
+@Get()
+list() {
+  return this.categoriesService.list(); // returns Category[]
+}
+
+// ❌ BAD — wrapped but raw Prisma / untyped object
+async list() {
+  const categories = await this.prisma.businessCategory.findMany({ ... });
+  return { categories }; // exposes _count, extra fields, no Swagger type
+}
+
+// ✅ GOOD — named envelope + typed response DTO
+async list(): Promise<BusinessCategoriesListResponseDto> {
+  const rows = await this.prisma.businessCategory.findMany({
+    select: businessCategoryItemSelect,
+    ...
+  });
+  return BusinessCategoriesListResponseDto.fromPrisma(rows);
+}
+
+@Get()
+@ApiOkResponse({ type: BusinessCategoriesListResponseDto })
+list(@Query() query: ListBusinessCategoriesDto) {
+  return this.categoriesService.list(query);
+}
+```
+
+```typescript
+// ✅ GOOD — reusable item DTO
+export class BusinessCategoryItemDto {
+  @ApiProperty() id: string;
+  @ApiProperty() name: string;
+  @ApiProperty() childCount: number;
+
+  static fromPrisma(row: BusinessCategoryItemRecord): BusinessCategoryItemDto {
+    const dto = new BusinessCategoryItemDto();
+    dto.id = row.id;
+    dto.name = row.name;
+    dto.childCount = row._count.children;
+    return dto;
+  }
+}
+
+export class BusinessCategoriesListResponseDto {
+  @ApiProperty({ type: [BusinessCategoryItemDto] })
+  categories: BusinessCategoryItemDto[];
+
+  static fromPrisma(rows: BusinessCategoryItemRecord[]): BusinessCategoriesListResponseDto {
+    const dto = new BusinessCategoriesListResponseDto();
+    dto.categories = rows.map(BusinessCategoryItemDto.fromPrisma);
+    return dto;
+  }
+}
+```
+
+## Layer note
+
+Controllers or the services they return from must shape the envelope via response DTOs. Keep Prisma/query results internal until mapped. Request DTOs (validation) stay separate — see `nestjs-dto-validation.mdc`.

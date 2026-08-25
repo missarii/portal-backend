@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: node-exporter
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # Scrapes the public API URL — survives backend redeploys (no container hostname needed).
+  - job_name: nestjs-api
+    metrics_path: /metrics
+    scheme: https
+    bearer_token: REPLACE_WITH_METRICS_TOKEN
+    static_configs:
+      - targets: ['REPLACE_WITH_API_HOST']
+        labels:
+          service: portal-api
+          environment: production

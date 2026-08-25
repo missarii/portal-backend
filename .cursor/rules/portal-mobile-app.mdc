@@ -1,0 +1,20 @@
+---
+description: When editing the Flutter mobile app, follow portal-mobile-app architecture and Cursor rules
+alwaysApply: true
+---
+
+# Sibling mobile app changes
+
+When adding or changing code in **`portal-mobile-app`** (even from this backend workspace):
+
+1. **Follow that repo’s rules and architecture** — not NestJS backend conventions.
+2. Treat as source of truth:
+   - `portal-mobile-app/.cursor/rules/` (especially `mobile-architecture.mdc`)
+   - `portal-mobile-app/docs/ARCHITECTURE.md`
+   - Relevant `portal-mobile-app/docs/features/**` docs
+3. Use feature-first Clean Architecture: `data/` → `domain/` → `presentation/` under `lib/features/...`.
+4. Wire APIs via `ApiRoutes` + data source + repository + Riverpod; do not call Dio from widgets.
+5. Portal Business uses **buyer** auth (`dioProvider`), not seller KYC / `SellerSignupRoute` flows.
+6. Match existing mobile patterns (category/registration features) before inventing new layouts.
+
+Backend rules in this repo apply only to `portal-backend` TypeScript/Nest code.

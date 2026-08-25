@@ -1,0 +1,45 @@
+---
+description: Separation of concerns across NestJS layers and modules
+alwaysApply: true
+---
+
+# Separation of Concerns
+
+Keep each file and layer focused on one job when creating or changing features.
+
+## One responsibility per layer
+
+| Layer | Owns | Does not own |
+|-------|------|--------------|
+| Controller | Routing, auth guards, response shape | Business rules, Prisma |
+| DTO | Validation and API contracts | Domain workflows |
+| Service | Use cases and business rules | HTTP plumbing |
+| Prisma / infra | Persistence and external I/O | Feature orchestration |
+| `src/common/` | Shared cross-cutting providers | Feature-specific business logic |
+
+## Practical rules
+
+- Put shared S3, logging, and similar helpers in `src/common/`; reuse them instead of reimplementing inside feature services.
+- Keep DTOs free of side effects and business workflows.
+- Do not mix buyer, seller/partner, and admin auth or domain logic across modules.
+- Prefer a small dedicated service over growing a large multi-purpose service.
+- Feature modules stay self-contained: `controllers/`, `services/`, and `dto/` for that domain live together under a feature folder; wire shared deps via Nest module imports.
+- **Do not** mirror legacy folder trees from older areas of the codebase when adding new features — follow `src/portal-business/` (see `clean-architecture-solid.mdc`).
+
+## Examples
+
+```typescript
+// ❌ BAD — validation, persistence, and S3 upload mixed in one controller method
+@Post('logo')
+async upload(@UploadedFile() file: Express.Multer.File, @Body() body: any) {
+  if (!file) throw new BadRequestException();
+  const url = await this.s3.upload(file);
+  return this.prisma.business.update({ where: { id: body.id }, data: { logo: url } });
+}
+
+// ✅ GOOD — controller delegates; service coordinates; shared S3 stays in common
+@Post('logo')
+upload(@UploadedFile() file: Express.Multer.File, @Body() dto: UploadLogoDto) {
+  return this.businessMediaService.uploadLogo(dto.businessId, file);
+}
+```

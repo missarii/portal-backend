@@ -1,0 +1,50 @@
+---
+description: Protect routes with audience-specific JWT guards; do not invent a generic RolesGuard
+globs: "**/*.ts"
+alwaysApply: false
+---
+
+# Auth Guards
+
+Protect routes with the existing audience-correct guards. Do not invent a generic `RolesGuard`.
+
+## Guard map
+
+| Audience | Guard(s) | Location |
+|----------|----------|----------|
+| Buyer | `JwtAuthGuard`, `OptionalJwtAuthGuard` | `src/auth/guards/` |
+| Seller | `SellerJwtAuthGuard` | `src/partners-auth/ecommerce/guards/` |
+| Admin | `AdminJwtAuthGuard` + `AdminRolesGuard` / `@RequireRoles` | `src/admin/auth/guards/` |
+| Control panel | `ControlPanelJwtAuthGuard` | `src/control-panel/auth/guards/` |
+
+## Rules
+
+- Apply guards on controllers with `@UseGuards(...)`.
+- Pass `userId` / role data into services as plain arguments — not Nest `Request` objects.
+- Do not mix buyer, seller, admin, or control-panel auth across modules.
+
+## Examples
+
+```typescript
+// ❌ BAD — wrong audience or invented guard
+@UseGuards(RolesGuard)
+@Get('orders')
+list(@Req() req: Request) {
+  return this.ordersService.list(req);
+}
+
+// ✅ GOOD — buyer
+@UseGuards(JwtAuthGuard)
+@Get('orders')
+list(@Req() req: { user: { id: string } }) {
+  return this.ordersService.list(req.user.id);
+}
+
+// ✅ GOOD — admin with roles
+@UseGuards(AdminJwtAuthGuard, AdminRolesGuard)
+@RequireRoles(AdminRole.SUPER_ADMIN)
+@Delete(':id')
+remove(@Param('id') id: string) {
+  return this.service.remove(id);
+}
+```

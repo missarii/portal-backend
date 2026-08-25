@@ -1,0 +1,45 @@
+---
+description: TypeScript type strictness and NestJS naming / file layout conventions
+globs: "**/*.ts"
+alwaysApply: false
+---
+
+# TypeScript Naming and Types
+
+## Type safety
+
+- Avoid `any`. Give public method parameters and return values explicit types.
+- Prefer concrete types, unions, and Prisma-generated types over loose objects.
+
+```typescript
+// ❌ BAD
+async findById(id) {
+  return this.prisma.user.findUnique({ where: { id } });
+}
+
+// ✅ GOOD
+async findById(id: string): Promise<{ user: User }> {
+  const user = await this.prisma.user.findUnique({ where: { id } });
+  if (!user) throw new NotFoundException(`User "${id}" not found`);
+  return { user };
+}
+```
+
+## Naming
+
+| Kind | Convention | Example |
+|------|------------|---------|
+| Files / folders | kebab-case | `user-personal-info/`, `jwt-auth.guard.ts` |
+| Classes | PascalCase + role suffix | `AuthService`, `LoginDto`, `JwtAuthGuard` |
+| Methods / functions | camelCase | `createUser`, `findById` |
+| Constants | UPPER_SNAKE_CASE | `JWT_SECRET` |
+
+- Do **not** require an `I` prefix on interfaces (not used in this codebase).
+
+## Feature layout
+
+For **new** work, use the product → feature module layout in `clean-architecture-solid.mdc` (canonical: `src/portal-business/categories/`, `media/`, …).
+
+Do **not** copy older feature folder structures in this repo as the template — they are not the best standard.
+
+Each feature: `controllers/`, `services/`, `dto/`, plus `{feature}.module.ts`.

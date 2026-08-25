@@ -1,0 +1,3 @@
+ALTER TABLE IF EXISTS users
+ADD COLUMN IF NOT EXISTS pending_whatsapp TEXT,
+ADD COLUMN IF NOT EXISTS pending_whatsapp_change_expires_at TIMESTAMP WITH TIME ZONE;

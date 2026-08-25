@@ -1,0 +1,80 @@
+---
+description: Clean architecture and SOLID principles for NestJS features
+alwaysApply: true
+---
+
+# Clean Architecture & SOLID
+
+Follow clean architecture and SOLID when creating or changing code.
+
+## Dependency direction
+
+Dependencies point inward:
+
+`Controller / DTO` → `Service (use cases)` → `Prisma / common infra (S3, etc.)`
+
+- Controllers depend on services; services depend on data access and shared providers.
+- Do not let infra or Prisma details leak into controllers.
+
+## Layer responsibilities
+
+- **Controllers:** HTTP only — bind DTOs, call services, return responses. No Prisma queries, no business rules.
+- **Services:** Own use-case and business logic. No Nest HTTP types (`Request`, `@Res()`, raw headers) inside services.
+- **DTOs:** Input/output contracts and validation only.
+
+## Folder structure (canonical)
+
+**Do not copy older feature layouts** elsewhere in this repo (e.g. deeply nested `partner-registration/…`, mixed flat `controllers`/`services` dumps, or inconsistent one-off trees). Those are legacy — not the standard for new work.
+
+**Prefer this product → feature layout** (canonical example: `src/portal-business/`):
+
+```text
+src/{product}/                    # e.g. portal-business
+  {product}.module.ts             # parent: imports/exports feature modules only
+  shared/                         # cross-feature helpers (optional)
+  {feature}/                      # e.g. categories, media, registration
+    {feature}.module.ts
+    controllers/
+    services/
+    dto/
+```
+
+- One Nest module per feature; parent module only wires children.
+- Inside each feature: `controllers/` → `services/` → Prisma/`common` (no Prisma in controllers).
+- When touching legacy modules, improve toward this shape when practical; do not spread the old pattern into new Portal Business (or other new) features.
+
+## SOLID (NestJS)
+
+- **S:** One clear responsibility per service/class; extract focused helpers (e.g. id-generator services) instead of god-services.
+- **O:** Prefer new services/modules over bloating existing ones when adding behavior.
+- **L / I:** Keep service APIs small and purpose-specific; avoid forcing callers to depend on unused methods.
+- **D:** Depend on Nest-injected providers; introduce abstractions when a dependency must be swappable or tested behind a boundary.
+
+## Examples
+
+```typescript
+// ❌ BAD — business logic and Prisma in the controller
+@Post()
+async create(@Body() dto: CreateDto) {
+  return this.prisma.item.create({ data: dto });
+}
+
+// ✅ GOOD — thin controller, service owns the use case
+@Post()
+create(@Body() dto: CreateDto) {
+  return this.itemsService.create(dto);
+}
+```
+
+```typescript
+// ❌ BAD — HTTP concerns in a service
+async create(req: Request) {
+  const userId = req.user.id;
+  // ...
+}
+
+// ✅ GOOD — service receives domain inputs only
+async create(userId: string, dto: CreateDto) {
+  // ...
+}
+```

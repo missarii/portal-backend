@@ -1,0 +1,3436 @@
+{
+  "version": "10.0",
+  "categories": [
+    {
+      "name": "Food & Beverage",
+      "iconKey": "l1_food_beverage",
+      "children": [
+        {
+          "name": "Restaurants",
+          "showOnHome": true,
+          "children": [
+            "Sri Lankan Restaurant",
+            "Rice & Curry Restaurant",
+            "Kottu Restaurant",
+            "Hopper Restaurant",
+            "String Hopper Restaurant",
+            "Pittu Restaurant",
+            "Lamprais Restaurant",
+            "Indian Restaurant",
+            "North Indian Restaurant",
+            "South Indian Restaurant",
+            "Chinese Restaurant",
+            "Japanese Restaurant",
+            "Sushi Restaurant",
+            "Korean Restaurant",
+            "Thai Restaurant",
+            "Vietnamese Restaurant",
+            "Malaysian Restaurant",
+            "Italian Restaurant",
+            "French Restaurant",
+            "Spanish Restaurant",
+            "Greek Restaurant",
+            "Turkish Restaurant",
+            "Mexican Restaurant",
+            "American Restaurant",
+            "Arabian Restaurant",
+            "Lebanese Restaurant",
+            "Persian Restaurant",
+            "African Restaurant",
+            "Seafood Restaurant",
+            "Steakhouse",
+            "BBQ & Grill Restaurant",
+            "Vegetarian Restaurant",
+            "Vegan Restaurant",
+            "Organic Restaurant",
+            "Halal Restaurant",
+            "Fine Dining Restaurant",
+            "Casual Dining Restaurant",
+            "Family Restaurant",
+            "Rooftop Restaurant",
+            "Waterfront Restaurant",
+            "Theme Restaurant",
+            "Buffet Restaurant",
+            "Fast Food Restaurant",
+            "Takeaway Restaurant",
+            "Drive Through Restaurant",
+            "Multi Cuisine Restaurant",
+            "Indian & Chinese Restaurant",
+            "Rice & Curry & Kottu Restaurant",
+            "Short Eats & Snack Bar",
+            "Food Court",
+            "Hotel Restaurant",
+            "Canteen / Mess",
+            "Workers’ Mess / Camp Kitchen",
+            "Highway Rest Stop Restaurant"
+          ]
+        },
+        {
+          "name": "Cafes & Coffee Shops",
+          "showOnHome": true,
+          "children": [
+            "Coffee Shop",
+            "Cafe",
+            "Tea House",
+            "Bubble Tea Shop",
+            "Juice Bar",
+            "Smoothie Bar",
+            "Dessert Cafe",
+            "Art Cafe",
+            "Bookstore Cafe",
+            "Internet Cafe",
+            "Cafe & Restaurant",
+            "Cafe & Bakery",
+            "Coffee Shop & Bookstore",
+            "Juice & Snack Bar",
+            "Milk Bar"
+          ]
+        },
+        {
+          "name": "Bakeries & Confectioneries",
+          "children": [
+            "Bakery",
+            "Artisan Bakery",
+            "Cake Shop",
+            "Cupcake Shop",
+            "Pastry Shop",
+            "Bread Shop",
+            "Donut Shop",
+            "Confectionery Shop",
+            "Sweet Shop",
+            "Chocolate Shop",
+            "Bakery & Cafe",
+            "Bakery & Short Eats",
+            "Bakery & Sweet Shop",
+            "Wedding Cake & Custom Cake Shop"
+          ]
+        },
+        {
+          "name": "Street Food & Kade",
+          "children": [
+            "Kottu Stall",
+            "Hopper Stall",
+            "Roti Stall",
+            "Wade Stall",
+            "Isso Wade Stall",
+            "Lunch Packet Vendor",
+            "Tea Boutique",
+            "Kade",
+            "Thambili Vendor",
+            "Fresh Juice Stall",
+            "Sugarcane Juice Stall",
+            "Ice Cream Cart",
+            "Corn Roaster",
+            "Peanut Vendor",
+            "Food Truck",
+            "Mobile Food Cart",
+            "Beach Food Stall",
+            "Night Market Food Stall"
+          ]
+        },
+        {
+          "name": "Catering Services",
+          "children": [
+            "Wedding Caterer",
+            "Corporate Caterer",
+            "Event Caterer",
+            "Party Caterer",
+            "Outdoor Caterer",
+            "Buffet Caterer",
+            "Food Delivery Service",
+            "Cloud Kitchen",
+            "Meal Kit Service",
+            "Canteen Service",
+            "Tiffin Service",
+            "School Canteen",
+            "Hospital Canteen",
+            "Office Cafeteria"
+          ]
+        },
+        {
+          "name": "Homemade & Small Food Business",
+          "children": [
+            "Home Baker",
+            "Homemade Cake Maker",
+            "Homemade Sweets & Snacks",
+            "Homemade Pickle & Sauce Maker",
+            "Home Cook",
+            "Lunch Packet Home Business",
+            "Spice Packaging Business",
+            "Homemade Chocolate Maker",
+            "Home Based Catering"
+          ]
+        },
+        {
+          "name": "Food Production & Supply",
+          "children": [
+            "Food Processing Unit",
+            "Food Packaging Unit",
+            "Frozen Food Manufacturer",
+            "Snack Food Manufacturer",
+            "Ready to Eat Food Manufacturer",
+            "Wholesale Food Supplier",
+            "Restaurant Supply Store",
+            "Catering Supply Store",
+            "Bulk Food Supplier",
+            "Food Ingredient Distributor",
+            "Restaurant Equipment Supplier",
+            "Commercial Kitchen Equipment Dealer",
+            "Food Packaging Supplier",
+            "Disposable & Takeaway Packaging Supplier"
+          ]
+        },
+        {
+          "name": "Specialty & Health Food",
+          "children": [
+            "Organic Food Store",
+            "Health Food Store",
+            "Diabetic Food Shop",
+            "Gluten Free Food Store",
+            "Vegan Food Store",
+            "Keto Food Shop",
+            "Nutrition Store",
+            "Gourmet Food Store",
+            "Imported Food Shop",
+            "International Grocery Store",
+            "Deli Shop"
+          ]
+        },
+        {
+          "name": "Ice Cream & Desserts",
+          "children": [
+            "Ice Cream Shop",
+            "Gelato Shop",
+            "Frozen Yogurt Shop",
+            "Dessert Shop",
+            "Pudding Shop",
+            "Watalappan Shop",
+            "Curd & Treacle Shop"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Retail & Shopping",
+      "iconKey": "l1_retail_shopping",
+      "children": [
+        {
+          "name": "Shopping Destinations",
+          "children": [
+            "Shopping Mall",
+            "Shopping Complex",
+            "Shopping Arcade",
+            "Outlet Center",
+            "Traditional Market",
+            "Pola",
+            "Flea Market",
+            "Night Market",
+            "Wholesale Market"
+          ]
+        },
+        {
+          "name": "Family & Mixed Clothing",
+          "children": [
+            "Family Clothing Store",
+            "Unisex Clothing Store",
+            "Multi Brand Clothing Store",
+            "Clothing & Textile Shop",
+            "Clothing & Shoe Store",
+            "Clothing & Accessories Store",
+            "Department Store"
+          ]
+        },
+        {
+          "name": "Women’s Clothing",
+          "children": [
+            "Ladies Clothing Store",
+            "Ladies Boutique",
+            "Ladies Office Wear",
+            "Ladies Casual Wear",
+            "Ladies Party Wear",
+            "Plus Size Ladies Wear",
+            "Maternity Wear Shop",
+            "Saree Shop",
+            "Designer Saree Shop",
+            "Silk Saree Shop",
+            "Handloom Saree Shop",
+            "Osariya Shop",
+            "Salwar Kameez Shop",
+            "Kurti Shop",
+            "Hijab Shop",
+            "Abaya Shop",
+            "Modest Fashion Store",
+            "Bridal Boutique",
+            "Wedding Dress Shop",
+            "Ladies Innerwear Shop",
+            "Lingerie Boutique",
+            "Ladies Nightwear Shop"
+          ]
+        },
+        {
+          "name": "Men’s Clothing",
+          "children": [
+            "Men’s Clothing Store",
+            "Men’s Boutique",
+            "Men’s Formal Wear",
+            "Men’s Casual Wear",
+            "Men’s Suits & Blazers",
+            "Plus Size Men’s Wear",
+            "Sarong Shop",
+            "Thobe & Jubba Shop",
+            "Men’s Innerwear Shop"
+          ]
+        },
+        {
+          "name": "Kids & Baby Clothing",
+          "children": [
+            "Kids Clothing Store",
+            "Baby Clothing Store",
+            "Kids Party Wear",
+            "School Uniform Shop"
+          ]
+        },
+        {
+          "name": "General Clothing & Fabric",
+          "children": [
+            "Fashion Boutique",
+            "Ready Made Garment Shop",
+            "Branded Garment Shop",
+            "Factory Outlet",
+            "Second Hand Clothing Shop",
+            "Export Reject Shop",
+            "Wholesale Clothing Shop",
+            "Sportswear Shop",
+            "Gym Wear Shop",
+            "Swim Wear Shop",
+            "Uniform Supplier",
+            "Cloth & Fabric Shop",
+            "Textile Shop",
+            "Tailoring Shop",
+            "Custom Tailor",
+            "Ladies Tailor",
+            "Men’s Tailor",
+            "Bridal Tailor",
+            "Alteration Service",
+            "Embroidery Service"
+          ]
+        },
+        {
+          "name": "Footwear",
+          "children": [
+            "Ladies Shoe Shop",
+            "Men’s Shoe Shop",
+            "Kids Shoe Shop",
+            "Sports Shoe Shop",
+            "Sandal Shop",
+            "Slipper Shop",
+            "Safety Shoe Shop",
+            "Orthopedic Footwear Shop",
+            "Bridal Footwear Shop",
+            "Traditional Chappal Shop",
+            "Shoe Repair Service",
+            "Family Shoe Shop",
+            "Diabetic Footwear Shop"
+          ]
+        },
+        {
+          "name": "Jewelry & Watches",
+          "children": [
+            "Gold Jewelry Shop",
+            "Diamond Jewelry Shop",
+            "Platinum Jewelry Shop",
+            "Gemstone Jewelry Shop",
+            "Silver Jewelry Shop",
+            "Fashion Jewelry Shop",
+            "Bridal Jewelry Shop",
+            "Pearl Jewelry Shop",
+            "Watch Shop",
+            "Luxury Watch Shop",
+            "Smart Watch Dealer",
+            "Jewelry & Watch Shop",
+            "Gold & Gem Shop",
+            "Goldsmith / Gold Jeweler",
+            "Watch Repair Service",
+            "Engraving Service",
+            "Imitation / Fashion Jewelry Shop",
+            "Bridal Jewelry Set Shop"
+          ]
+        },
+        {
+          "name": "Accessories & Bags",
+          "children": [
+            "Handbag Shop",
+            "Travel Bag Shop",
+            "Laptop Bag Shop",
+            "Backpack Shop",
+            "Wallet Shop",
+            "Belt Shop",
+            "Sunglasses Shop",
+            "Optical Shop",
+            "Spectacle Shop",
+            "Contact Lens Shop",
+            "Hair Accessories Shop",
+            "Scarf & Stole Shop",
+            "Hat & Cap Shop"
+          ]
+        },
+        {
+          "name": "Supermarkets & Grocery",
+          "children": [
+            "Supermarket",
+            "Hypermarket",
+            "Mini Supermarket",
+            "Convenience Store",
+            "24 Hour Store",
+            "Kade",
+            "General Store",
+            "Grocery Shop",
+            "Vegetable Shop",
+            "Fruit Shop",
+            "Organic Vegetable Shop",
+            "Meat Shop",
+            "Butcher Shop",
+            "Chicken Shop",
+            "Fish Shop",
+            "Dried Fish Shop",
+            "Seafood Shop",
+            "Egg Shop",
+            "Rice Shop",
+            "Grain & Pulse Shop",
+            "Dry Fruits & Nuts Shop",
+            "Spice Shop",
+            "Curry Powder Shop",
+            "Pickle & Sauce Shop",
+            "Milk Shop",
+            "Curd & Yogurt Shop",
+            "Cheese & Dairy Shop",
+            "Coconut Oil Shop",
+            "Edible Oil Shop",
+            "Tea Shop",
+            "Coffee Retail Shop",
+            "Soft Drink Shop",
+            "Bottled Water Shop",
+            "Bakery Product Shop",
+            "Chocolate Shop",
+            "Organic Grocery Store",
+            "Imported Food Store",
+            "Deli Shop / Delicatessen",
+            "Cheese Shop",
+            "Grocery & Household Shop",
+            "Rice & Grain & Spice Shop",
+            "Meat & Fish Shop",
+            "Wholesale Grocery Distributor",
+            "FMCG Distributor",
+            "Beverage Distributor",
+            "Confectionery Distributor",
+            "Rice & Grain Wholesaler"
+          ]
+        },
+        {
+          "name": "Hardware & Building Materials",
+          "children": [
+            "Hardware Shop",
+            "Paint Shop",
+            "Electrical Shop",
+            "Plumbing Shop",
+            "Tile Shop",
+            "Cement Dealer",
+            "Steel Dealer",
+            "Door & Window Dealer",
+            "Glass & Mirror Shop",
+            "Timber & Wood Shop",
+            "Lock & Security Hardware Shop",
+            "Tool Shop",
+            "Adhesive & Fastener Shop",
+            "Hardware & Paint Shop",
+            "Hardware & Electrical Shop",
+            "Plumbing & Sanitary Ware Shop",
+            "Power Tools Shop",
+            "Safety Equipment & Workwear Shop",
+            "Welding Equipment Shop",
+            "Tile Showroom",
+            "Sanitary Ware Showroom",
+            "Bathroom Fittings Showroom",
+            "Kitchen & Pantry Showroom",
+            "Lighting & Fan Showroom",
+            "Switch & Socket Showroom",
+            "Door & Window Showroom",
+            "Paint Showroom",
+            "Hardware Distributor",
+            "Building Material Distributor"
+          ]
+        },
+        {
+          "name": "Mobile Phones & Accessories",
+          "children": [
+            "Mobile Phone Shop",
+            "Smartphone Dealer",
+            "Used Mobile Phone Shop",
+            "Mobile Accessories Shop",
+            "Phone Case Shop",
+            "Mobile Charger & Power Bank Shop",
+            "Earphone & Headphone Shop",
+            "Mobile Repair Shop",
+            "Mobile Phone & Accessories Shop",
+            "Mobile Phone & Repair Shop",
+            "Mobile Phone Distributor",
+            "Mobile Accessories Wholesaler",
+            "Authorized Mobile Service Center"
+          ]
+        },
+        {
+          "name": "Computers & Electronics",
+          "children": [
+            "Computer Shop",
+            "Used Computer Shop",
+            "Laptop Dealer",
+            "Used Laptop Shop",
+            "Computer Accessories Shop",
+            "Printer & Scanner Shop",
+            "TV Shop",
+            "Home Appliance Shop",
+            "Kitchen Appliance Shop",
+            "Sewing Machine Shop",
+            "Water Purifier & Filter Shop",
+            "Fan & Cooler Shop",
+            "Audio & Sound System Shop",
+            "Camera Shop",
+            "Gaming Console Shop",
+            "Computer & Phone Shop",
+            "Computer & Printer Shop",
+            "Computer Sales & Repair Shop",
+            "CCTV & Networking Shop",
+            "Electronics & Appliance Store",
+            "Computer & IT Distributor",
+            "Laptop & Computer Showroom",
+            "Electronics Showroom",
+            "Home Appliance Showroom",
+            "Authorized Service Center",
+            "IT Reseller / Value Added Reseller"
+          ]
+        },
+        {
+          "name": "Furniture & Home Decor",
+          "children": [
+            "Furniture Shop",
+            "Sofa Shop",
+            "Bed & Mattress Shop",
+            "Office Furniture Shop",
+            "Home Decor Shop",
+            "Curtain & Blind Shop",
+            "Kitchenware & Utensil Shop",
+            "Crockery & Dinnerware Shop",
+            "Glassware Shop",
+            "Cleaning Product Shop",
+            "Carpet & Rug Shop",
+            "Kitchenware Shop",
+            "Crockery & Glassware Shop",
+            "Cleaning Supply Shop",
+            "Bathroom Accessories Shop"
+          ]
+        },
+        {
+          "name": "Books & Stationery",
+          "children": [
+            "Book Shop",
+            "Children’s Book Shop",
+            "School Book Shop",
+            "Second Hand Book Shop",
+            "Religious Book Shop",
+            "Stationery Shop",
+            "Office Supply Shop",
+            "Art Supply Shop",
+            "Book & Stationery Shop",
+            "School Supply Shop"
+          ]
+        },
+        {
+          "name": "Toys & Baby Products",
+          "children": [
+            "Toy Shop",
+            "Educational Toy Shop",
+            "Board Game & Puzzle Shop",
+            "Baby Product Store",
+            "Diaper & Baby Care Shop",
+            "Baby Stroller & Car Seat Shop"
+          ]
+        },
+        {
+          "name": "Cosmetics & Personal Care",
+          "children": [
+            "Cosmetic Shop",
+            "Makeup Product Store",
+            "Skin Care Product Shop",
+            "Hair Care Product Shop",
+            "Perfume Shop",
+            "Men’s Grooming Product Shop",
+            "Bath & Body Product Shop",
+            "Oral Care Shop"
+          ]
+        },
+        {
+          "name": "Medical & Healthcare Retail",
+          "children": [
+            "Pharmacy",
+            "24 Hour Pharmacy",
+            "Ayurvedic Medicine Shop",
+            "Homeopathic Medicine Shop",
+            "Herbal Medicine Shop",
+            "Online Pharmacy",
+            "Surgical & Medical Equipment Store",
+            "Orthopedic Equipment Store",
+            "Health Supplement Shop",
+            "Hearing Aid Shop",
+            "Diabetic Product Shop",
+            "Hearing Aid Dealer"
+          ]
+        },
+        {
+          "name": "Pet Supplies & Services",
+          "children": [
+            "Pet Food Shop",
+            "Pet Accessories Shop",
+            "Aquarium & Fish Tank Shop",
+            "Pet Bird Dealer",
+            "Pet Fish Dealer",
+            "Dog & Cat Dealer",
+            "Pet Grooming Service",
+            "Dog Training Service",
+            "Pet Boarding & Kennel",
+            "Pet Daycare",
+            "Pet Adoption Center"
+          ]
+        },
+        {
+          "name": "Agricultural Supplies",
+          "children": [
+            "Seed & Plant Shop",
+            "Fertilizer Shop",
+            "Pesticide Shop",
+            "Farm Equipment Shop",
+            "Garden Supply Shop"
+          ]
+        },
+        {
+          "name": "Auto Parts & Accessories",
+          "children": [
+            "Auto Spare Parts Shop",
+            "Car Battery Shop",
+            "Tire Shop",
+            "Car Accessories Shop",
+            "Bike Accessories Shop",
+            "Engine Oil & Lubricant Shop"
+          ]
+        },
+        {
+          "name": "Gifts & Party Supplies",
+          "children": [
+            "Gift Shop",
+            "Souvenir Shop",
+            "Greeting Card Shop",
+            "Party Supply Shop",
+            "Balloon Shop",
+            "Trophy & Medal Shop",
+            "Flower Shop",
+            "Bouquet & Arrangement Shop",
+            "Artificial Flower Shop"
+          ]
+        },
+        {
+          "name": "Printing & Photo Services",
+          "children": [
+            "Printing Shop",
+            "Digital Printing Service",
+            "Banner & Flex Printing",
+            "Visiting Card Printer",
+            "T Shirt Printing",
+            "Photocopy & Xerox Center",
+            "Lamination & Binding Service",
+            "Photo Studio",
+            "Passport Photo Service",
+            "Photo Printing Service",
+            "Rubber Stamp Maker",
+            "Sticker & Label Printing",
+            "Wedding Card Printer"
+          ]
+        },
+        {
+          "name": "Textile & Fabric Retail",
+          "children": [
+            "Handloom Product Shop",
+            "Batik Shop",
+            "Lace & Beeralu Shop",
+            "Embroidery Shop"
+          ]
+        },
+        {
+          "name": "Laundry & Dry Cleaning",
+          "children": [
+            "Laundry Service",
+            "Dry Cleaning Service",
+            "Ironing Service",
+            "Wash & Fold Service",
+            "Commercial Laundry"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Healthcare & Medical",
+      "iconKey": "l1_healthcare_medical",
+      "children": [
+        {
+          "name": "Doctors & General Practitioners",
+          "children": [
+            "General Physician",
+            "Family Doctor",
+            "Internal Medicine Doctor"
+          ]
+        },
+        {
+          "name": "Medical Specialists",
+          "children": [
+            "Cardiologist",
+            "Neurologist",
+            "Orthopedic Doctor",
+            "Pediatrician",
+            "Gynecologist & Obstetrician",
+            "Dermatologist",
+            "ENT Specialist",
+            "Ophthalmologist",
+            "Gastroenterologist",
+            "Hepatologist",
+            "Colorectal Specialist",
+            "Nephrologist",
+            "Urologist",
+            "Pulmonologist",
+            "Endocrinologist",
+            "Diabetologist",
+            "Oncologist",
+            "Hematologist",
+            "Rheumatologist",
+            "Allergist & Immunologist",
+            "Infectious Disease Specialist",
+            "Psychiatrist",
+            "Geriatrician",
+            "Sports Medicine Doctor",
+            "Pain Management Specialist",
+            "Pathologist",
+            "Radiologist",
+            "Anesthesiologist"
+          ]
+        },
+        {
+          "name": "Surgeons",
+          "children": [
+            "General Surgeon",
+            "Cardiothoracic Surgeon",
+            "Neurosurgeon",
+            "Orthopedic Surgeon",
+            "Plastic & Cosmetic Surgeon",
+            "Pediatric Surgeon",
+            "Vascular Surgeon",
+            "Bariatric Surgeon",
+            "Laparoscopic Surgeon"
+          ]
+        },
+        {
+          "name": "Dental Care",
+          "children": [
+            "Dentist",
+            "Orthodontist",
+            "Periodontist",
+            "Endodontist",
+            "Prosthodontist",
+            "Oral Surgeon",
+            "Pediatric Dentist",
+            "Cosmetic Dentist",
+            "Dental Clinic",
+            "Dental Hospital"
+          ]
+        },
+        {
+          "name": "Eye Care",
+          "children": [
+            "Eye Doctor",
+            "Retina Specialist",
+            "Glaucoma Specialist",
+            "Cataract Surgeon",
+            "LASIK Surgeon",
+            "Eye Hospital"
+          ]
+        },
+        {
+          "name": "Mental Health",
+          "children": [
+            "Psychologist",
+            "Counselor",
+            "Mental Health Therapist",
+            "Addiction Specialist",
+            "Mental Health Counseling Center",
+            "Addiction Treatment Center",
+            "Rehabilitation Center"
+          ]
+        },
+        {
+          "name": "Alternative Medicine",
+          "children": [
+            "Ayurvedic Doctor",
+            "Homeopathic Doctor",
+            "Naturopathy Doctor",
+            "Siddha Practitioner",
+            "Unani Practitioner",
+            "Traditional Medicine Practitioner",
+            "Acupuncturist",
+            "Chiropractor"
+          ]
+        },
+        {
+          "name": "Hospitals",
+          "children": [
+            "Government Hospital",
+            "Private Hospital",
+            "Multi Specialty Hospital",
+            "Super Specialty Hospital",
+            "Teaching Hospital",
+            "District Hospital",
+            "Base Hospital",
+            "Rural Hospital",
+            "Maternity Hospital",
+            "Children’s Hospital",
+            "Cancer Hospital",
+            "Cardiac Hospital",
+            "Orthopedic Hospital",
+            "Psychiatric Hospital",
+            "Ayurvedic Hospital",
+            "Rehabilitation Hospital",
+            "Polyclinic",
+            "Day Care Medical Center"
+          ]
+        },
+        {
+          "name": "Clinics & Nursing Homes",
+          "children": [
+            "Medical Clinic",
+            "Specialty Clinic",
+            "Nursing Home",
+            "Day Care Clinic",
+            "Outpatient Clinic",
+            "Fertility Clinic",
+            "Dialysis Center",
+            "Skin Clinic",
+            "ENT Clinic",
+            "Eye Clinic",
+            "Physiotherapy Clinic",
+            "Medical Center",
+            "Medical & Dental Clinic",
+            "Ayurveda & Western Medicine Clinic",
+            "Lab & Pharmacy"
+          ]
+        },
+        {
+          "name": "Diagnostic & Lab Services",
+          "children": [
+            "Pathology Lab",
+            "Blood Test Center",
+            "DNA Testing Lab",
+            "CT Scan Center",
+            "MRI Center",
+            "X Ray Center",
+            "Ultrasound Center",
+            "Mammography Center",
+            "PET Scan Center",
+            "ECG & Echo Center",
+            "Endoscopy Center",
+            "Health Checkup Center"
+          ]
+        },
+        {
+          "name": "Pharmacies & Medical Supplies",
+          "children": [
+            "Ayurvedic Pharmacy",
+            "Surgical Store",
+            "Medical Equipment Store",
+            "Diabetic Care Store"
+          ]
+        },
+        {
+          "name": "Home Healthcare",
+          "children": [
+            "Home Nursing Service",
+            "Home Patient Care",
+            "Elderly Home Care",
+            "Palliative Care Service",
+            "Physiotherapy at Home",
+            "Doctor Home Visit",
+            "Home Lab Sample Collection",
+            "Medical Equipment Rental",
+            "Wheelchair Rental",
+            "Oxygen Cylinder Home Delivery"
+          ]
+        },
+        {
+          "name": "Emergency & Ambulance",
+          "children": [
+            "Ambulance Service",
+            "ICU Ambulance",
+            "Air Ambulance",
+            "Emergency Clinic",
+            "Trauma Center"
+          ]
+        },
+        {
+          "name": "Therapy & Rehabilitation",
+          "children": [
+            "Physiotherapy Center",
+            "Sports Physiotherapy",
+            "Occupational Therapy",
+            "Speech Therapy",
+            "Autism Therapy Center",
+            "Behavioral Therapy",
+            "Neuro Rehabilitation Center",
+            "Child Development Center",
+            "Learning Disability Center",
+            "Hearing & Speech Center",
+            "Prosthetics & Orthotics Service"
+          ]
+        },
+        {
+          "name": "Veterinary Services",
+          "children": [
+            "Veterinary Clinic",
+            "Veterinary Hospital",
+            "Pet Clinic",
+            "Mobile Vet Service",
+            "Veterinary Surgeon",
+            "Veterinary Pharmacy",
+            "Veterinary Lab"
+          ]
+        },
+        {
+          "name": "Blood Services",
+          "children": [
+            "Blood Bank",
+            "Blood Donation Center",
+            "Platelet Donation Center",
+            "Blood Testing Service"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Home & Property Services",
+      "iconKey": "l1_home_property_services",
+      "children": [
+        {
+          "name": "Plumbing",
+          "children": [
+            "Plumber",
+            "Emergency Plumber",
+            "Drain Cleaning Service",
+            "Pipe Repair Service",
+            "Tap & Toilet Repair",
+            "Water Heater Installation",
+            "Water Filter Installation",
+            "Water Tank Cleaning",
+            "Septic Tank Cleaning",
+            "Plumber & Electrician",
+            "Bore Well Driller / Tube Well Service",
+            "Well Digger",
+            "Water Pump Installation & Repair",
+            "Water Purifier Installation & Service",
+            "Water Tank Supplier",
+            "Overhead Water Tank Cleaning",
+            "Swimming Pool Contractor",
+            "Swimming Pool Maintenance Service"
+          ]
+        },
+        {
+          "name": "Electrical",
+          "children": [
+            "Electrician",
+            "Emergency Electrician",
+            "Electrical Wiring Service",
+            "Light & Fan Installation",
+            "Smart Home Installation",
+            "Electrical Repair Service",
+            "Generator Installation & Repair",
+            "Inverter & UPS Service",
+            "Solar Panel Installation",
+            "Lift / Elevator Installation & Service",
+            "Escalator Service",
+            "Intercom System Installation",
+            "Antenna & Satellite Dish Installation",
+            "Lightning Arrester Installation",
+            "Smart Home & Home Automation Service",
+            "Inverter Installation & Repair",
+            "UPS Installation & Repair"
+          ]
+        },
+        {
+          "name": "AC & Refrigeration",
+          "children": [
+            "AC Installation",
+            "AC Repair & Service",
+            "AC Gas Filling",
+            "Commercial AC Service",
+            "Refrigerator Repair",
+            "Freezer Repair",
+            "Cold Room Service"
+          ]
+        },
+        {
+          "name": "Carpentry & Woodwork",
+          "children": [
+            "Carpenter",
+            "Furniture Maker",
+            "Custom Furniture Maker",
+            "Cabinet Maker",
+            "Door & Window Maker",
+            "Modular Kitchen Installer",
+            "False Ceiling Installer",
+            "Furniture Repair & Polish"
+          ]
+        },
+        {
+          "name": "Painting & Waterproofing",
+          "children": [
+            "House Painter",
+            "Interior Painter",
+            "Exterior Painter",
+            "Texture Painter",
+            "Epoxy Painter",
+            "Commercial Painter",
+            "Terrace Waterproofing",
+            "Bathroom Waterproofing",
+            "Basement Waterproofing",
+            "Wall Waterproofing",
+            "Crack Filling & Dampness Treatment"
+          ]
+        },
+        {
+          "name": "Pest Control",
+          "children": [
+            "Pest Control Service",
+            "Termite Control",
+            "Cockroach Control",
+            "Rodent Control",
+            "Bed Bug Control",
+            "Mosquito Control",
+            "Snake Catching Service",
+            "Fumigation Service",
+            "Pre Construction Termite Treatment",
+            "Post Construction Termite Treatment",
+            "Bee Hive Removal Service"
+          ]
+        },
+        {
+          "name": "Cleaning Services",
+          "children": [
+            "Home Cleaning Service",
+            "Deep Cleaning Service",
+            "Move In / Move Out Cleaning",
+            "Post Construction Cleaning",
+            "Sofa Cleaning",
+            "Carpet Cleaning",
+            "Mattress Cleaning",
+            "Kitchen Deep Cleaning",
+            "Bathroom Deep Cleaning",
+            "Window Cleaning",
+            "Sanitization & Disinfection Service",
+            "Pressure Washing Service",
+            "Chimney Cleaning Service",
+            "Gutter Cleaning Service",
+            "Ceiling & Roof Cleaning",
+            "Grease Trap Cleaning"
+          ]
+        },
+        {
+          "name": "Appliance Repair",
+          "children": [
+            "Washing Machine Repair",
+            "Microwave & Oven Repair",
+            "Dishwasher Repair",
+            "Mixer Grinder Repair",
+            "Water Purifier Repair",
+            "Geyser / Water Heater Repair",
+            "TV Repair",
+            "Fan Repair",
+            "Iron Box Repair"
+          ]
+        },
+        {
+          "name": "Locksmith & Security",
+          "children": [
+            "Locksmith",
+            "Lock Repair & Installation",
+            "Key Duplication",
+            "Digital Lock Installation",
+            "Safe Opening Service",
+            "CCTV Installation",
+            "Security System Installation",
+            "Alarm System Installation",
+            "Fire Extinguisher Supplier & Service",
+            "Fire Alarm Installation",
+            "Fire Safety Equipment Supplier",
+            "AMC Service Provider"
+          ]
+        },
+        {
+          "name": "Gardening & Landscaping",
+          "children": [
+            "Gardener",
+            "Garden Maintenance",
+            "Lawn Maintenance",
+            "Landscape Designer",
+            "Landscaping Contractor",
+            "Tree Trimming Service",
+            "Plant Nursery",
+            "Flower Nursery",
+            "Indoor Plant Dealer",
+            "Tree Cutting & Removal Service",
+            "Stump Grinding Service"
+          ]
+        },
+        {
+          "name": "Real Estate",
+          "children": [
+            "Real Estate Agent",
+            "Property Dealer",
+            "Property Broker",
+            "Residential Property Agent",
+            "Commercial Property Agent",
+            "Land Dealer",
+            "Property Management Company",
+            "Tenant Finding Service",
+            "Property Valuer",
+            "Land Surveyor",
+            "Real Estate Lawyer",
+            "Property Registration Service"
+          ]
+        },
+        {
+          "name": "Interior Design",
+          "children": [
+            "Interior Designer",
+            "Home Interior Designer",
+            "Office Interior Designer",
+            "Kitchen Interior Designer",
+            "3D Interior Designer",
+            "Space Planner",
+            "Home Staging Service"
+          ]
+        },
+        {
+          "name": "Gas & Fuel Supply",
+          "children": [
+            "Cooking Gas Dealer",
+            "Gas Cylinder Delivery",
+            "Laugfs Gas Dealer",
+            "Litro Gas Dealer",
+            "Kerosene Dealer"
+          ]
+        },
+        {
+          "name": "Welding & Metal Work",
+          "children": [
+            "Welding Service",
+            "Gate & Grille Maker",
+            "Iron Work Service",
+            "Steel Railing Maker",
+            "Aluminum Fabrication"
+          ]
+        },
+        {
+          "name": "Signage & Display",
+          "children": [
+            "Signboard Maker",
+            "LED Sign Board Maker",
+            "Neon Sign Maker",
+            "Banner & Flex Maker",
+            "Name Board Maker",
+            "Vehicle Sticker & Branding"
+          ]
+        },
+        {
+          "name": "Home Renovation",
+          "children": [
+            "Home Renovation Contractor",
+            "Bathroom Renovation",
+            "Kitchen Renovation",
+            "Room Extension Contractor",
+            "Home Remodeling Service",
+            "Floor & Tile Installation",
+            "Wall Paneling Service",
+            "Curtain & Blind Installation",
+            "Mosquito Net Installation",
+            "Skylight & Ventilation Installation",
+            "Glass & Mirror Work",
+            "Handyman Service",
+            "Odd Job Service"
+          ]
+        },
+        {
+          "name": "Domestic Help & Placement",
+          "children": [
+            "Maid / Housemaid Agency",
+            "Nanny & Babysitter Service",
+            "Cook Placement Agency",
+            "Driver Placement Agency",
+            "Elderly Care Attendant Placement",
+            "Home Helper / Domestic Worker Agency",
+            "Gardener Placement Service"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Automotive",
+      "iconKey": "l1_automotive",
+      "children": [
+        {
+          "name": "Vehicle Dealers",
+          "children": [
+            "Car Showroom",
+            "Used Car Dealer",
+            "Certified Pre Owned Car Dealer",
+            "Motorcycle Dealer",
+            "Scooter Dealer",
+            "Three Wheeler Dealer",
+            "Van Dealer",
+            "Bus Dealer",
+            "Truck & Lorry Dealer",
+            "Tractor Dealer",
+            "Heavy Vehicle Dealer",
+            "Electric Vehicle Dealer",
+            "Hybrid Vehicle Dealer",
+            "Luxury Car Dealer",
+            "Bicycle Dealer",
+            "Electric Bicycle Dealer",
+            "Auto Auction",
+            "Car & Van Dealer",
+            "Motorcycle & Scooter Dealer",
+            "New & Used Vehicle Dealer",
+            "Vehicle Showroom",
+            "Vehicle Distributor / Franchise",
+            "Vehicle Commission Agent / Broker"
+          ]
+        },
+        {
+          "name": "Vehicle Repair & Service",
+          "children": [
+            "Car Service Center",
+            "Authorized Vehicle Service Center",
+            "Multi Brand Service Center",
+            "Motorcycle Service Center",
+            "Three Wheeler Service Center",
+            "Mechanic Shop",
+            "Auto Garage",
+            "Engine Repair",
+            "Transmission Repair",
+            "Brake Repair",
+            "Suspension Repair",
+            "Gearbox Repair",
+            "Exhaust System Repair",
+            "Auto Electrician",
+            "ECU Repair",
+            "Car AC Repair",
+            "Oil Change Service",
+            "Wheel Alignment & Balancing",
+            "Full Service Garage",
+            "Car Wash & Service Center",
+            "Multi Brand Vehicle Service Center",
+            "Engine Repair Specialist",
+            "Transmission & Gearbox Repair",
+            "Auto Electrical Service / ECU Repair",
+            "Vehicle AC Repair & Gas Filling",
+            "Tire & Battery Service Center"
+          ]
+        },
+        {
+          "name": "Auto Body & Paint",
+          "children": [
+            "Auto Body Repair",
+            "Denting & Panel Beating",
+            "Accident & Collision Repair",
+            "Auto Painting",
+            "Car Repainting",
+            "Ceramic Coating",
+            "Scratch & Rust Removal",
+            "Car Detailing",
+            "Car Polishing",
+            "Car Wash",
+            "Interior Car Cleaning"
+          ]
+        },
+        {
+          "name": "Auto Parts & Accessories",
+          "children": [
+            "Genuine Parts Dealer",
+            "Used Spare Parts Dealer",
+            "Helmet Shop",
+            "Tire Dealer",
+            "Alloy Wheel Dealer",
+            "Battery Dealer",
+            "Car Audio & GPS Shop",
+            "Car Alarm & Tracking System",
+            "Window Tinting Service",
+            "Car Wrapping Service"
+          ]
+        },
+        {
+          "name": "Vehicle Rental & Hire",
+          "children": [
+            "Self Drive Car Rental",
+            "Chauffeur Car Service",
+            "Luxury Car Rental",
+            "Budget Car Rental",
+            "Long Term Car Rental",
+            "Wedding Car Rental",
+            "Airport Transfer Service",
+            "Van Hire",
+            "Bus Hire",
+            "Lorry & Truck Hire",
+            "Three Wheeler Hire"
+          ]
+        },
+        {
+          "name": "Vehicle Finance & Insurance",
+          "children": [
+            "Vehicle Loan Agent",
+            "Car Leasing Service",
+            "Vehicle Finance Company",
+            "Vehicle Insurance Agent",
+            "Comprehensive Insurance",
+            "Third Party Insurance"
+          ]
+        },
+        {
+          "name": "Fuel Stations",
+          "children": [
+            "Petrol Shed",
+            "Fuel Station",
+            "Ceypetco Station",
+            "Lanka IOC Station",
+            "LAUGFS Fuel Station",
+            "Auto Gas Station",
+            "EV Charging Station"
+          ]
+        },
+        {
+          "name": "Vehicle Inspection & Towing",
+          "children": [
+            "Vehicle Emission Testing Center",
+            "Vehicle Inspection Center",
+            "Towing Service",
+            "Roadside Assistance"
+          ]
+        },
+        {
+          "name": "Driving Schools",
+          "children": [
+            "Driving School",
+            "Car Driving Class",
+            "Motorcycle Driving Class",
+            "Heavy Vehicle Driving School",
+            "Forklift Operator Training"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Logistics & Transport",
+      "iconKey": "l1_logistics_transport",
+      "children": [
+        {
+          "name": "Taxi & Cab Services",
+          "children": [
+            "Taxi Service",
+            "Cab Service",
+            "App Based Ride Hailing",
+            "Airport Taxi",
+            "Outstation Cab",
+            "Executive Car Service",
+            "Corporate Cab Service"
+          ]
+        },
+        {
+          "name": "Bus Services",
+          "children": [
+            "Intercity Bus Service",
+            "Long Distance Bus Service",
+            "AC Bus Service",
+            "Luxury Bus Service",
+            "City Bus Service",
+            "School Bus Service",
+            "Employee Transport Service",
+            "Tourist Bus Service",
+            "Charter Bus Service"
+          ]
+        },
+        {
+          "name": "Three Wheeler & Auto",
+          "children": [
+            "Tuk Tuk Service",
+            "App Based Three Wheeler"
+          ]
+        },
+        {
+          "name": "Goods Transport",
+          "children": [
+            "Mini Truck Service",
+            "Pickup Truck Service",
+            "Van Transport Service",
+            "Lorry Transport",
+            "Truck Transport",
+            "Heavy Vehicle Transport",
+            "Container Transport Service",
+            "Trailer Service",
+            "Refrigerated / Cold Transport",
+            "Mini Truck / Pickup Transport",
+            "Tempo / Auto Hire",
+            "Refrigerated Transport",
+            "Temperature Controlled Transport"
+          ]
+        },
+        {
+          "name": "Logistics & Freight",
+          "children": [
+            "Logistics Company",
+            "Freight Forwarding",
+            "International Shipping",
+            "Air Cargo Service",
+            "Sea Cargo Service",
+            "Customs Clearance Agent",
+            "Import Export Service",
+            "Warehouse Service",
+            "Cold Storage Service",
+            "Distribution Center"
+          ]
+        },
+        {
+          "name": "Packers & Movers",
+          "children": [
+            "Packers & Movers",
+            "Home Shifting Service",
+            "Office Relocation Service",
+            "Vehicle Transportation",
+            "International Relocation",
+            "Self Storage Facility"
+          ]
+        },
+        {
+          "name": "Courier & Delivery",
+          "children": [
+            "Courier Service",
+            "Express Courier",
+            "Same Day Delivery",
+            "International Courier",
+            "Document Courier",
+            "Parcel Delivery Service",
+            "Grocery Delivery Service",
+            "Medicine Delivery Service",
+            "E commerce Delivery",
+            "Last Mile Delivery"
+          ]
+        },
+        {
+          "name": "Train & Railway",
+          "children": [
+            "Railway Station",
+            "Train Ticket Booking Agent",
+            "Bus Ticket Booking Agent / Counter",
+            "Intercity Train Service",
+            "Commuter Train Service",
+            "Scenic Train Route"
+          ]
+        },
+        {
+          "name": "Marine & Air Transport",
+          "children": [
+            "Ferry Service",
+            "Boat Service",
+            "Water Taxi",
+            "Coastal Shipping",
+            "Air Charter Service",
+            "Helicopter Service",
+            "Ambulance Service",
+            "School Van Service",
+            "Office Staff Transport Service",
+            "Employee / Staff Transport Service"
+          ]
+        },
+        {
+          "name": "Postal Services",
+          "children": [
+            "Post Office",
+            "Registered Post Service",
+            "Speed Post Service"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Finance & Insurance",
+      "iconKey": "l1_finance_insurance",
+      "children": [
+        {
+          "name": "Banks",
+          "children": [
+            "State Bank",
+            "Private Bank",
+            "Foreign Bank",
+            "Cooperative Bank",
+            "Development Bank",
+            "Islamic Bank",
+            "Digital Bank",
+            "ATM Service",
+            "Mobile Banking Service",
+            "Internet Banking"
+          ]
+        },
+        {
+          "name": "Finance Companies",
+          "children": [
+            "Finance Company",
+            "Leasing Company",
+            "Microfinance Institution",
+            "Housing Finance Company",
+            "Merchant Bank",
+            "Credit Union",
+            "Pawning Center",
+            "Gold Loan Service"
+          ]
+        },
+        {
+          "name": "Loans",
+          "children": [
+            "Personal Loan Agent",
+            "Home Loan Agent",
+            "Business Loan Consultant",
+            "SME Loan Service",
+            "Education Loan Service",
+            "Mortgage Service",
+            "Construction Loan Service"
+          ]
+        },
+        {
+          "name": "Investment Services",
+          "children": [
+            "Stock Broker",
+            "Share Market Broker",
+            "Securities Company",
+            "Commodity Broker",
+            "Unit Trust Company",
+            "Portfolio Manager",
+            "Asset Management Company",
+            "Mutual Fund Company",
+            "Investment Advisor",
+            "Financial Planner",
+            "Wealth Manager",
+            "Venture Capital Firm",
+            "Private Equity Firm",
+            "Forex Dealer",
+            "Cryptocurrency Service",
+            "Portfolio Management Service",
+            "Angel Investor Network",
+            "Auctioneer / Auction House"
+          ]
+        },
+        {
+          "name": "Insurance",
+          "children": [
+            "Life Insurance Agent",
+            "Health Insurance Agent",
+            "Home Insurance Agent",
+            "Travel Insurance Agent",
+            "Business Insurance Agent",
+            "Property Insurance Agent",
+            "Fire Insurance Agent",
+            "Marine Insurance Agent",
+            "Crop Insurance Agent",
+            "Insurance Broker",
+            "Insurance Consultant",
+            "Insurance Assessor",
+            "Loss Adjuster",
+            "Insurance Claim Service",
+            "Reinsurance Service",
+            "Crop Insurance Service",
+            "Marine Insurance Service"
+          ]
+        },
+        {
+          "name": "Money Transfer & Exchange",
+          "children": [
+            "Money Changer",
+            "Foreign Exchange Dealer",
+            "Currency Exchange Service",
+            "Western Union Agent",
+            "MoneyGram Agent",
+            "International Money Transfer",
+            "Domestic Money Transfer",
+            "Online Money Transfer"
+          ]
+        },
+        {
+          "name": "Financial Consulting",
+          "children": [
+            "Financial Consultant",
+            "Financial Advisor",
+            "Corporate Finance Advisor",
+            "Tax Consultant",
+            "Income Tax Consultant",
+            "VAT Consultant",
+            "Tax Filing Service",
+            "Company Registration Service",
+            "Business Registration Service",
+            "VAT / Tax Registration Consultant",
+            "Trademark Registration Service",
+            "ISO Certification Consultant",
+            "Company Secretary Service",
+            "Debt Recovery Agent",
+            "Bill Collection Service",
+            "Credit Rating Service",
+            "Insurance Agent",
+            "Finance Agent / Loan Agent",
+            "Leasing Agent",
+            "Stock Broker / Share Broker",
+            "Commission Agent",
+            "Pawnbroker / Pawn Shop",
+            "Mortgage Service Provider"
+          ]
+        },
+        {
+          "name": "Digital Payment Services",
+          "children": [
+            "Online Payment Gateway",
+            "Mobile Wallet Service",
+            "QR Payment Service",
+            "POS Machine Provider",
+            "Payment Processing Service"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hospitality & Tourism",
+      "iconKey": "l1_hospitality_tourism",
+      "children": [
+        {
+          "name": "Accommodation",
+          "children": [
+            "5 Star Hotel",
+            "4 Star Hotel",
+            "3 Star Hotel",
+            "Boutique Hotel",
+            "Heritage Hotel",
+            "Beach Resort",
+            "Hill Resort",
+            "Eco Resort",
+            "Spa Resort",
+            "Wellness Resort",
+            "Business Hotel",
+            "Budget Hotel",
+            "Guesthouse",
+            "Lodge",
+            "Motel",
+            "Backpacker Hostel",
+            "Homestay",
+            "Bed & Breakfast",
+            "Vacation Rental",
+            "Holiday Home",
+            "Service Apartment",
+            "Airbnb Property",
+            "Farm Stay",
+            "Eco Lodge",
+            "Glamping Site",
+            "Camping Site"
+          ]
+        },
+        {
+          "name": "Tourist Attractions",
+          "children": [
+            "National Park",
+            "Wildlife Sanctuary",
+            "Bird Sanctuary",
+            "Botanical Garden",
+            "Zoo",
+            "Elephant Sanctuary",
+            "Whale Watching Tour",
+            "Beach",
+            "Waterfall",
+            "Hot Spring",
+            "UNESCO World Heritage Site",
+            "Ancient Temple",
+            "Archaeological Site",
+            "Fort",
+            "Heritage Monument",
+            "Museum",
+            "Art Gallery",
+            "Theme Park",
+            "Water Park",
+            "Adventure Park"
+          ]
+        },
+        {
+          "name": "Travel Services",
+          "children": [
+            "Travel Agent",
+            "Tour Operator",
+            "Holiday Package Seller",
+            "International Tour Operator",
+            "Domestic Tour Operator",
+            "Group Tour Organizer",
+            "Corporate Travel Agent",
+            "Adventure Tour Operator",
+            "Eco Tour Operator",
+            "Wildlife Tour Operator",
+            "Cultural & Heritage Tour",
+            "Pilgrimage Tour Operator",
+            "Honeymoon Package Specialist",
+            "Medical Tourism Service",
+            "Tour Guide",
+            "Tourist Information Center",
+            "Hotel Booking Service",
+            "Flight Booking Service",
+            "Visa Assistance Service"
+          ]
+        },
+        {
+          "name": "Tourist Activities",
+          "children": [
+            "Tourist Cab Service",
+            "Jeep Safari Service",
+            "Tuk Tuk Tour Service",
+            "Bicycle Tour Service",
+            "Boat Tour Operator",
+            "Water Sports Center",
+            "Surfing School",
+            "Diving Center",
+            "Scuba Diving Service",
+            "Snorkeling Tour",
+            "Rafting & Kayaking",
+            "Zip Lining",
+            "Hot Air Balloon Tour",
+            "Helicopter Tour",
+            "Ayurvedic Wellness Tour",
+            "Cooking Class Tour",
+            "Village & Cultural Tour",
+            "Tea Plantation Tour",
+            "Hiking & Trekking Guide",
+            "Camping & Outdoor Equipment Rental",
+            "Fishing Charter Service",
+            "Bird Watching Tour",
+            "Photography Tour",
+            "Train Journey Tour"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Education & Training",
+      "iconKey": "l1_education_training",
+      "children": [
+        {
+          "name": "Pre Schools",
+          "children": [
+            "Play School",
+            "Nursery School",
+            "Kindergarten",
+            "Preschool",
+            "Montessori School",
+            "Daycare Center",
+            "Child Care Center",
+            "Creche"
+          ]
+        },
+        {
+          "name": "Schools",
+          "children": [
+            "Government School",
+            "Private School",
+            "International School",
+            "Cambridge School",
+            "Boarding School",
+            "National School",
+            "Boys School",
+            "Girls School",
+            "Co Educational School",
+            "Special Education School",
+            "Buddhist School",
+            "Catholic School",
+            "Islamic School",
+            "Pirivena"
+          ]
+        },
+        {
+          "name": "Colleges & Universities",
+          "children": [
+            "State University",
+            "Private University",
+            "Engineering College",
+            "Medical College",
+            "Law College",
+            "Management College",
+            "Nursing College",
+            "Pharmacy College",
+            "Architecture College",
+            "Arts & Science College",
+            "Fashion Design College",
+            "Film School",
+            "Music College",
+            "Agriculture College",
+            "Dental College"
+          ]
+        },
+        {
+          "name": "Tutoring & Coaching",
+          "children": [
+            "Tuition Center",
+            "Home Tuition",
+            "Private Tutor",
+            "Online Tutor",
+            "O/L Classes",
+            "A/L Classes",
+            "Grade 5 Scholarship Classes",
+            "Mathematics Tuition",
+            "Science Tuition",
+            "English Tuition",
+            "Sinhala Tuition",
+            "Tamil Tuition",
+            "Physics Classes",
+            "Chemistry Classes",
+            "Biology Classes",
+            "Combined Maths Classes",
+            "Accounting Classes",
+            "ICT Classes",
+            "University Entrance Coaching",
+            "Government Exam Coaching",
+            "Grade 5 Scholarship Coaching",
+            "Medical Entrance Coaching",
+            "Law Entrance Coaching",
+            "Bank Exam Coaching",
+            "Army / Navy / Air Force Exam Coaching",
+            "Multi Subject Tuition Center",
+            "Combined Maths & Science Tuition",
+            "English & IT Combined Class",
+            "All Subject Home Tutor"
+          ]
+        },
+        {
+          "name": "Professional & IT Training",
+          "children": [
+            "Computer Training Center",
+            "IT Training Institute",
+            "Programming Classes",
+            "Web Development Course",
+            "Mobile App Development Course",
+            "Data Science Course",
+            "Cyber Security Course",
+            "Cloud Computing Course",
+            "Digital Marketing Course",
+            "SEO Training",
+            "Graphic Design Course",
+            "UI/UX Design Course",
+            "Animation & VFX Course",
+            "Video Editing Course",
+            "Photography Course",
+            "VFX & Animation Course",
+            "Stock Market / Trading Course",
+            "Accounting Course",
+            "Business Management Course",
+            "AI & Machine Learning Course",
+            "Blockchain Course",
+            "AutoCAD / Drafting Course",
+            "BIM Training Course",
+            "Quantity Surveying Course",
+            "Project Management Course",
+            "Safety Officer Course",
+            "Fire Safety Training",
+            "CCTV & Networking Course",
+            "Hardware & Networking Course",
+            "Ethical Hacking Course",
+            "AWS / Cloud Training",
+            "SAP Training Center",
+            "Accounting Software Course"
+          ]
+        },
+        {
+          "name": "Vocational Training",
+          "children": [
+            "Vocational Training Center",
+            "Industrial Training Institute",
+            "Polytechnic",
+            "Technical Training Center",
+            "Apprenticeship Program",
+            "Diploma Course",
+            "Certificate Course",
+            "Skill Development Center"
+          ]
+        },
+        {
+          "name": "Language Classes",
+          "children": [
+            "Spoken English Class",
+            "IELTS Coaching",
+            "TOEFL Coaching",
+            "PTE Coaching",
+            "German Language Class",
+            "French Language Class",
+            "Japanese Language Class",
+            "Chinese Language Class",
+            "Korean Language Class",
+            "Arabic Language Class",
+            "Sinhala Class",
+            "Tamil Class"
+          ]
+        },
+        {
+          "name": "Arts, Music & Dance",
+          "children": [
+            "Music School",
+            "Music Academy",
+            "Singing Class",
+            "Guitar Class",
+            "Piano / Keyboard Class",
+            "Drum Class",
+            "Violin Class",
+            "Western Music Class",
+            "Classical Music Class",
+            "Dance School",
+            "Kandyan Dance Class",
+            "Bharatanatyam Class",
+            "Contemporary Dance Class",
+            "Ballroom Dance Class",
+            "Hip Hop Dance Class",
+            "Art School",
+            "Drawing & Painting Class",
+            "Craft Class",
+            "Pottery Class",
+            "Calligraphy Class"
+          ]
+        },
+        {
+          "name": "Professional Development",
+          "children": [
+            "Personality Development Class",
+            "Communication Skills Training",
+            "Public Speaking Training",
+            "Leadership Training",
+            "Corporate Training Service",
+            "Executive Coaching",
+            "Sales Training Service",
+            "Team Building Workshop"
+          ]
+        },
+        {
+          "name": "Study Abroad",
+          "children": [
+            "Abroad Education Consultant",
+            "Study Abroad Consultant",
+            "Career Guidance Consultant",
+            "Admission Consultant"
+          ]
+        },
+        {
+          "name": "E Learning",
+          "children": [
+            "Online Learning Platform",
+            "Online Course Provider",
+            "E Learning Center",
+            "Virtual Classroom Service"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Construction & Manufacturing",
+      "iconKey": "l1_construction_manufacturing",
+      "children": [
+        {
+          "name": "Builders & Developers",
+          "children": [
+            "Real Estate Developer",
+            "Residential Builder",
+            "Apartment Builder",
+            "Villa Builder",
+            "Luxury Home Builder",
+            "Affordable Housing Builder",
+            "Commercial Builder",
+            "Industrial Builder",
+            "Warehouse Builder",
+            "Township Developer",
+            "Building Contractor",
+            "Construction Company",
+            "General Contractor"
+          ]
+        },
+        {
+          "name": "Civil & Structural Work",
+          "children": [
+            "Civil Contractor",
+            "Excavation Contractor",
+            "Foundation Contractor",
+            "Road Contractor",
+            "Bridge Contractor",
+            "Irrigation Contractor",
+            "Steel Structure Contractor",
+            "Prefab Contractor",
+            "Concrete Contractor",
+            "Piling Contractor",
+            "Bore Pile Contractor",
+            "Soil Testing Service",
+            "Land Clearing Contractor",
+            "Dam Contractor",
+            "Earthwork Contractor",
+            "Reinforcement Contractor"
+          ]
+        },
+        {
+          "name": "Specialized Contractors",
+          "children": [
+            "Interior Contractor",
+            "False Ceiling Contractor",
+            "Flooring Contractor",
+            "Tiling Contractor",
+            "Marble & Granite Contractor",
+            "Renovation Contractor",
+            "Roofing Contractor",
+            "Waterproofing Contractor",
+            "Painting Contractor",
+            "Glazing Contractor",
+            "Demolition Contractor",
+            "Electrical Contractor",
+            "Plumbing Contractor",
+            "HVAC Contractor",
+            "Fire Safety Contractor",
+            "Solar Installation Contractor",
+            "Building & Interior Contractor",
+            "Electrical & Plumbing Contractor",
+            "Civil & Interior Contractor",
+            "Mason / Bricklayer",
+            "Tiler",
+            "Plasterer",
+            "Roofer",
+            "Scaffolding Contractor",
+            "Paver / Block Paver",
+            "Stone Cutter",
+            "Pool Contractor",
+            "Fencer / Fencing Contractor"
+          ]
+        },
+        {
+          "name": "Architects, Engineers & Surveyors",
+          "children": [
+            "Architect",
+            "Residential Architect",
+            "Commercial Architect",
+            "Landscape Architect",
+            "Urban Planner",
+            "Green Building Architect",
+            "Heritage Architect",
+            "Structural Engineer",
+            "Civil Engineer",
+            "Electrical Engineer",
+            "Mechanical Engineer",
+            "HVAC Engineer",
+            "Fire Safety Engineer",
+            "Environmental Engineer",
+            "Geotechnical Engineer",
+            "Quantity Surveyor",
+            "Building Consultant",
+            "Vastu Consultant"
+          ]
+        },
+        {
+          "name": "Interior Design",
+          "children": [
+            "Residential Interior Designer",
+            "Commercial Interior Designer",
+            "Restaurant Interior Designer",
+            "Hotel Interior Designer",
+            "Space Planning Service",
+            "Showroom Interior Designer",
+            "Hospital Interior Designer",
+            "Sustainable Interior Designer"
+          ]
+        },
+        {
+          "name": "Building Material Supply",
+          "children": [
+            "Steel & TMT Bar Dealer",
+            "Brick Manufacturer",
+            "Sand Supplier",
+            "Ready Mix Concrete Supplier",
+            "Tile Dealer",
+            "Marble & Granite Dealer",
+            "Sanitary Ware Dealer",
+            "Paint Dealer",
+            "Wallpaper Dealer",
+            "Plywood & Timber Dealer",
+            "Glass Dealer",
+            "Aluminum Dealer",
+            "Roofing Material Dealer",
+            "Waterproofing Material Dealer",
+            "Electrical Material Dealer",
+            "Plumbing Material Dealer",
+            "Readymix Concrete Supplier",
+            "Aluminium Door & Window Supplier",
+            "UPVC Door & Window Supplier",
+            "Glass & Mirror Supplier",
+            "Waterproofing Material Supplier",
+            "Insulation Material Supplier",
+            "Tank & Water Storage Supplier",
+            "Rebar / TMT Bar Supplier",
+            "Aggregate & Sand Supplier",
+            "Crusher / Metal Quarry",
+            "Cement Distributor / Agent",
+            "Steel Distributor / Stockist",
+            "Tile Distributor",
+            "Paint Distributor / Agent",
+            "Hardware Manufacturer",
+            "Gate & Railing Manufacturer",
+            "Staircase Manufacturer"
+          ]
+        },
+        {
+          "name": "Textile & Garment Manufacturing",
+          "children": [
+            "Textile Mill",
+            "Garment Factory",
+            "Export Garment Factory",
+            "Handloom Manufacturer",
+            "Embroidery Unit",
+            "Uniform Manufacturer",
+            "Sportswear Manufacturer",
+            "Spinning Mill",
+            "Weaving Mill",
+            "Knitting Mill",
+            "Dyeing Mill",
+            "Lingerie Manufacturing",
+            "Children’s Garment Manufacturing",
+            "Button / Zipper / Thread Manufacturing"
+          ]
+        },
+        {
+          "name": "Tea Industry",
+          "children": [
+            "Tea Factory",
+            "Tea Processing Unit",
+            "Tea Blending Unit",
+            "Flavored Tea Manufacturer",
+            "Herbal Tea Manufacturer",
+            "Tea Bag Manufacturer",
+            "Tea Export Unit"
+          ]
+        },
+        {
+          "name": "Food Manufacturing",
+          "children": [
+            "Rice Mill",
+            "Flour Mill",
+            "Spice Processing Unit",
+            "Coconut Oil Mill",
+            "Pickle & Sauce Manufacturer",
+            "Bakery Product Manufacturer",
+            "Biscuit Factory",
+            "Confectionery Manufacturer",
+            "Dairy Processing Plant",
+            "Beverage Manufacturer",
+            "Mineral Water Plant",
+            "Fruit Juice Manufacturer",
+            "Meat & Seafood Processing Plant",
+            "Jam & Jelly Manufacturing",
+            "Candy & Chocolate Manufacturing",
+            "Ice Cream Manufacturing",
+            "Noodle & Pasta Manufacturing",
+            "Poultry Processing Unit"
+          ]
+        },
+        {
+          "name": "Chemical & Pharma Manufacturing",
+          "children": [
+            "Pharmaceutical Manufacturer",
+            "Ayurvedic Medicine Manufacturer",
+            "Herbal Supplement Manufacturer",
+            "Chemical Plant",
+            "Fertilizer Manufacturer",
+            "Pesticide Manufacturer",
+            "Cleaning Products Manufacturer",
+            "Cosmetic Manufacturer",
+            "Soap & Detergent Manufacturer",
+            "Essential Oil Manufacturer",
+            "Homeopathic Medicine Manufacturing",
+            "Perfume Manufacturing",
+            "Hair Care Product Manufacturing",
+            "Skin Care Product Manufacturing"
+          ]
+        },
+        {
+          "name": "Plastic & Rubber Manufacturing",
+          "children": [
+            "Plastic Product Manufacturer",
+            "Plastic Packaging Manufacturer",
+            "PET Bottle Manufacturer",
+            "Rubber Product Manufacturer",
+            "Tire Manufacturer",
+            "Injection Molding Unit",
+            "Blow Molding Unit",
+            "Plastic Container Manufacturing",
+            "Plastic Furniture Manufacturing",
+            "Rubber Sheet Manufacturing",
+            "Foam Rubber Manufacturing"
+          ]
+        },
+        {
+          "name": "Metal & Engineering",
+          "children": [
+            "Steel Manufacturer",
+            "Iron Foundry",
+            "Aluminum Fabricator",
+            "Metal Fabricator",
+            "Sheet Metal Works",
+            "CNC Machining Unit",
+            "Tool Manufacturer",
+            "Electroplating Unit",
+            "Powder Coating Service",
+            "Wire & Cable Manufacturer",
+            "Bolt, Nut & Fastener Manufacturer",
+            "Pipe & Fitting Manufacturer",
+            "Spring Manufacturer",
+            "Die Casting Unit",
+            "Forging Unit",
+            "Machine Parts Manufacturer",
+            "Brass Manufacturing",
+            "Wire Mesh Manufacturing",
+            "Chain Manufacturing",
+            "Galvanizing Plant",
+            "Anodizing Service",
+            "Chrome Plating Service"
+          ]
+        },
+        {
+          "name": "Energy & Solar",
+          "children": [
+            "Solar Panel Dealer",
+            "Solar System Installer",
+            "Solar Water Heater Dealer",
+            "Inverter & Battery Dealer",
+            "Generator Dealer",
+            "Electrical Panel Board Maker",
+            "Power Cable Manufacturer",
+            "UPS & Stabilizer Dealer",
+            "Solar Panel Distributor",
+            "Battery Distributor",
+            "Generator Distributor",
+            "Electrical Equipment Distributor"
+          ]
+        },
+        {
+          "name": "Printing & Packaging",
+          "children": [
+            "Offset Printing Press",
+            "Digital Printing Press",
+            "Flexo Printing Press",
+            "Screen Printing Unit",
+            "Corrugated Box Manufacturer",
+            "Packaging Material Manufacturer",
+            "Label Printing Company",
+            "Polythene & Plastic Bag Manufacturer",
+            "Paper Bag Manufacturer"
+          ]
+        },
+        {
+          "name": "Other Manufacturing",
+          "children": [
+            "Cement Block Manufacturer",
+            "Tile & Ceramic Manufacturer",
+            "Plywood & Door Manufacturer",
+            "Furniture Manufacturer",
+            "Footwear Manufacturer",
+            "Leather Goods Manufacturer",
+            "Stationery Manufacturer",
+            "Paper Mill",
+            "Battery Manufacturer",
+            "LED Light Manufacturer",
+            "Candle & Incense Manufacturer",
+            "Mattress Manufacturer",
+            "Brush & Broom Manufacturer",
+            "Toy Manufacturer",
+            "Bag & Luggage Manufacturer",
+            "Umbrella Manufacturer",
+            "Helmet Manufacturer",
+            "Safety Equipment Manufacturer",
+            "Musical Instrument Maker",
+            "Signboard Manufacturer",
+            "Trophy & Award Manufacturer",
+            "Rubber Stamp & Seal Maker",
+            "Fiberglass Product Manufacturer",
+            "Water Tank Manufacturer",
+            "PVC Pipe Manufacturer",
+            "Aluminium Product Manufacturer",
+            "Kitchen Utensil Manufacturer",
+            "Stainless Steel Product Manufacturer",
+            "Concrete Block Manufacturing",
+            "Roofing Product Manufacturing",
+            "Window Manufacturing",
+            "Sports Goods Manufacturing",
+            "Electronic Assembly Unit",
+            "Cardboard Manufacturing"
+          ]
+        },
+        {
+          "name": "Construction Equipment Hire",
+          "children": [
+            "Crane Hire / Crane Service",
+            "JCB / Excavator Hire",
+            "Backhoe Loader Hire",
+            "Tipper / Dump Truck Hire",
+            "Concrete Mixer Hire",
+            "Concrete Pump Service",
+            "Compressor Hire",
+            "Generator Hire",
+            "Scaffolding Hire",
+            "Boom Lift / Cherry Picker Hire",
+            "Forklift Hire",
+            "Portable Toilet / Cabin Hire",
+            "Skip / Dumpster Hire",
+            "Container Office / Site Office",
+            "Water Bowser / Water Tanker Hire",
+            "Shipping Container Dealer",
+            "Prefab Building Supplier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Professional Services",
+      "iconKey": "l1_professional_services",
+      "children": [
+        {
+          "name": "Legal Services",
+          "children": [
+            "Lawyer",
+            "Advocate",
+            "Law Firm",
+            "Civil Lawyer",
+            "Criminal Lawyer",
+            "Corporate Lawyer",
+            "Tax Lawyer",
+            "Property Lawyer",
+            "Family Lawyer",
+            "Divorce Lawyer",
+            "Labor Lawyer",
+            "Immigration Lawyer",
+            "Patent & Trademark Lawyer",
+            "Intellectual Property Lawyer",
+            "Notary Public",
+            "Document Attestation Service",
+            "Legal Translation Service",
+            "Private Investigator / Detective Agency"
+          ]
+        },
+        {
+          "name": "Accounting & Audit",
+          "children": [
+            "Chartered Accountant",
+            "CA Firm",
+            "Accountant",
+            "Auditor",
+            "Bookkeeping Service",
+            "Payroll Service"
+          ]
+        },
+        {
+          "name": "Business Consulting",
+          "children": [
+            "Business Consultant",
+            "Management Consultant",
+            "Startup Consultant",
+            "Strategy Consultant",
+            "Operations Consultant",
+            "ISO Consultant",
+            "Franchise Consultant",
+            "Export Import Consultant",
+            "Immigration Consultant",
+            "Visa Consultant",
+            "Environmental Consultant",
+            "Safety & Compliance Consultant"
+          ]
+        },
+        {
+          "name": "HR & Recruitment",
+          "children": [
+            "HR Consultant",
+            "Recruitment Agency",
+            "Placement Consultant",
+            "Job Consultant",
+            "Manpower Supplier",
+            "Staffing Agency",
+            "Executive Search Firm",
+            "Overseas Recruitment Agency",
+            "Security Guard Service",
+            "Cleaning Service Company",
+            "Janitorial Service",
+            "Manpower Agency"
+          ]
+        },
+        {
+          "name": "IT & Software Services",
+          "children": [
+            "Software Development Company",
+            "Web Development Company",
+            "Mobile App Developer",
+            "E commerce Developer",
+            "Custom Software Developer",
+            "ERP Solution Provider",
+            "CRM Solution Provider",
+            "SaaS Company",
+            "Website Designer",
+            "UI/UX Designer",
+            "Graphic Designer",
+            "Logo Designer",
+            "Branding Agency",
+            "IT Support Service",
+            "Cybersecurity Service",
+            "Cloud Service Provider",
+            "Data Analytics Service",
+            "Network Engineer",
+            "IT Outsourcing Company",
+            "Web Design & Digital Marketing Company",
+            "Software & IT Consulting Company",
+            "Mobile Application Development Company",
+            "iOS App Developer",
+            "Android App Developer",
+            "Flutter / Cross Platform App Developer",
+            "Game Development Company",
+            "AI & Machine Learning Company",
+            "Artificial Intelligence Consultant",
+            "Blockchain Development Company",
+            "IoT Solutions",
+            "Embedded Systems Developer",
+            "Database Administrator / DBA Service",
+            "DevOps Service Provider",
+            "QA & Software Testing Company",
+            "Cybersecurity Consultant",
+            "Ethical Hacker / Penetration Testing",
+            "Cloud Computing Consultant",
+            "IT Infrastructure Service",
+            "Server & Hosting Provider",
+            "Domain & Web Hosting",
+            "Managed IT Service Provider",
+            "IT AMC Provider",
+            "Computer Repair & Service",
+            "Laptop Repair Service",
+            "Printer Repair & Service",
+            "Data Recovery Service",
+            "CCTV & Surveillance System Provider",
+            "Networking & Cabling Service",
+            "VoIP & Telephony Service",
+            "Point of Sale System Provider",
+            "Barcode & RFID Solution Provider",
+            "GPS Tracking Solution Provider",
+            "ERP Implementation Consultant",
+            "Odoo / Open Source ERP Provider",
+            "Business Intelligence Consultant",
+            "Data Science & Analytics Company",
+            "Robotic Process Automation Service",
+            "3D Modeling & 3D Printing Service",
+            "CAD / CAM Design Service",
+            "BIM Service",
+            "GIS & Mapping Service"
+          ]
+        },
+        {
+          "name": "Digital Marketing",
+          "children": [
+            "Digital Marketing Agency",
+            "SEO Service",
+            "Social Media Marketing Agency",
+            "Content Marketing Agency",
+            "Email Marketing Service",
+            "PPC & Google Ads Service",
+            "Influencer Marketing Agency",
+            "Performance Marketing Agency",
+            "WhatsApp Marketing Service",
+            "YouTube Marketing Service",
+            "TikTok Marketing Service",
+            "Video Marketing Agency",
+            "Website Maintenance Service",
+            "Online Reputation Management"
+          ]
+        },
+        {
+          "name": "Advertising & Media",
+          "children": [
+            "Advertising Agency",
+            "Print Advertising Agency",
+            "Radio Advertising Agency",
+            "TV Advertising Agency",
+            "Billboard & Outdoor Advertising",
+            "Creative Agency",
+            "PR Agency",
+            "Media Agency",
+            "Market Research Company",
+            "SMS & WhatsApp Marketing",
+            "Bulk SMS Service Provider"
+          ]
+        },
+        {
+          "name": "Translation & Documentation",
+          "children": [
+            "Translation Service",
+            "Sinhala English Translator",
+            "Tamil English Translator",
+            "Typing & Documentation Service",
+            "Interpreter Service"
+          ]
+        },
+        {
+          "name": "Business Support",
+          "children": [
+            "Virtual Assistant Service",
+            "Data Entry Service",
+            "Transcription Service",
+            "Call Center",
+            "BPO Company",
+            "Patent Filing Service",
+            "Business Plan Writing Service"
+          ]
+        },
+        {
+          "name": "E Commerce & Online Business",
+          "children": [
+            "E Commerce Store",
+            "Online Marketplace Seller",
+            "Dropshipping Business",
+            "WhatsApp Business",
+            "Facebook Shop",
+            "Instagram Shop",
+            "Online Grocery Store",
+            "Online Food Delivery Platform",
+            "Cloud Kitchen / Ghost Kitchen",
+            "Meal Kit Delivery Service",
+            "Tiffin / Meal Delivery Service",
+            "School Canteen Operator",
+            "Factory Canteen Operator",
+            "Office Cafeteria Service",
+            "Online Clothing Store",
+            "Bridal Wear Shop",
+            "Nightwear Shop",
+            "Swimwear Shop",
+            "Online Bookstore",
+            "Online Gift Shop",
+            "E Commerce Website Developer",
+            "Online Payment Gateway Provider",
+            "Digital Product Seller"
+          ]
+        },
+        {
+          "name": "Testing, Inspection & Certification",
+          "children": [
+            "Testing Laboratory",
+            "Calibration Service",
+            "Material Testing Service",
+            "Food Testing Lab",
+            "Water Testing Lab",
+            "Environmental Testing Lab",
+            "Certification Body",
+            "Product Certification Service",
+            "Fire Safety Inspection Service",
+            "Building Inspection Service",
+            "Electrical Inspection Service",
+            "Quality Audit Service"
+          ]
+        },
+        {
+          "name": "Shipping & Customs Agents",
+          "children": [
+            "Customs Broker",
+            "Clearing & Forwarding Agent",
+            "Shipping Agent / Liner Agent",
+            "Freight Broker",
+            "Ship Chandler",
+            "Bonded Warehouse",
+            "3PL",
+            "Inland Container Depot",
+            "Free Trade Zone Agent"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Agriculture & Fisheries",
+      "iconKey": "l1_agriculture_fisheries",
+      "children": [
+        {
+          "name": "Crop Farming",
+          "children": [
+            "Tea Plantation",
+            "Rubber Plantation",
+            "Coconut Plantation",
+            "Cinnamon Cultivation",
+            "Pepper Cultivation",
+            "Cardamom Cultivation",
+            "Clove Cultivation",
+            "Nutmeg Cultivation",
+            "Vanilla Cultivation",
+            "Paddy / Rice Farming",
+            "Vegetable Farm",
+            "Fruit Farm",
+            "Flower Farm",
+            "Mushroom Farm",
+            "Organic Farm",
+            "Herb Farm",
+            "Hydroponic Farm",
+            "Greenhouse Farm",
+            "Urban Farm"
+          ]
+        },
+        {
+          "name": "Livestock & Dairy",
+          "children": [
+            "Dairy Farm",
+            "Cattle Farm",
+            "Poultry Farm",
+            "Chicken Farm",
+            "Egg Production Farm",
+            "Goat Farm",
+            "Pig Farm",
+            "Rabbit Farm",
+            "Cattle Dealer",
+            "Livestock Dealer"
+          ]
+        },
+        {
+          "name": "Fisheries",
+          "children": [
+            "Fisherman",
+            "Fishing Cooperative",
+            "Deep Sea Fishing",
+            "Commercial Fishing",
+            "Fish Farm",
+            "Prawn Farm",
+            "Shrimp Farm",
+            "Crab Farm",
+            "Ornamental Fish Breeding",
+            "Seaweed Farm",
+            "Fish Market",
+            "Fresh Fish Dealer",
+            "Dried Fish Dealer",
+            "Seafood Exporter",
+            "Fishing Equipment Dealer",
+            "Fishing Boat Builder"
+          ]
+        },
+        {
+          "name": "Agricultural Services",
+          "children": [
+            "Agricultural Consultant",
+            "Farm Labour Contractor",
+            "Contract Farming Service",
+            "Agricultural Cooperative",
+            "Tractor Hire Service",
+            "Farm Equipment Dealer",
+            "Farm Machinery Rental",
+            "Irrigation Consultant"
+          ]
+        },
+        {
+          "name": "Export & Trading",
+          "children": [
+            "Paddy Buyer",
+            "Grain Dealer",
+            "Rice Dealer",
+            "Vegetable Wholesaler",
+            "Fruit Dealer",
+            "Spice Dealer",
+            "Spice Exporter",
+            "Tea Dealer",
+            "Tea Exporter",
+            "Rubber Dealer",
+            "Coconut Dealer",
+            "Coconut Product Exporter",
+            "Cashew Dealer",
+            "Honey Producer",
+            "Flower Dealer",
+            "Cinnamon Exporter",
+            "Garment Exporter",
+            "Gem Exporter",
+            "Handicraft Exporter",
+            "Import & Export Company",
+            "Export Agent",
+            "Import Agent",
+            "Customs Clearing Agent",
+            "Shipping Agent"
+          ]
+        },
+        {
+          "name": "Agricultural Inputs",
+          "children": [
+            "Seed Shop",
+            "Fertilizer Dealer",
+            "Organic Fertilizer Dealer",
+            "Pesticide Dealer",
+            "Agro Chemical Supplier",
+            "Cattle Feed Dealer",
+            "Poultry Feed Dealer",
+            "Fish Feed Dealer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Entertainment & Events",
+      "iconKey": "l1_entertainment_events",
+      "children": [
+        {
+          "name": "Wedding Services",
+          "children": [
+            "Wedding Planner",
+            "Wedding Coordinator",
+            "Wedding Venue",
+            "Wedding Decorator",
+            "Wedding Cake Maker",
+            "Wedding Card & Invitation Printer",
+            "Wedding Dress Designer",
+            "Wedding DJ",
+            "Wedding Band / Music",
+            "Poruwa Ceremony Organizer",
+            "Wedding Florist",
+            "Bridal Bouquet Maker",
+            "Honeymoon Planner"
+          ]
+        },
+        {
+          "name": "Event Planning",
+          "children": [
+            "Birthday Party Planner",
+            "Anniversary Planner",
+            "Baby Shower Planner",
+            "Corporate Event Planner",
+            "Conference Organizer",
+            "Product Launch Planner",
+            "Exhibition Organizer",
+            "Festival Organizer",
+            "Concert Organizer"
+          ]
+        },
+        {
+          "name": "Event Equipment & Rental",
+          "children": [
+            "Sound System Rental",
+            "PA System Rental",
+            "LED Screen & Projector Rental",
+            "Stage Lighting Rental",
+            "Stage Rental",
+            "Tent & Pandal Service",
+            "Canopy Rental",
+            "Furniture Rental",
+            "Crockery Rental",
+            "Generator Rental",
+            "Catering Equipment Rental",
+            "LED Wall Rental",
+            "Projector Rental",
+            "Crockery & Cutlery Rental"
+          ]
+        },
+        {
+          "name": "Event Performers",
+          "children": [
+            "DJ Service",
+            "Live Band",
+            "Wedding Band",
+            "Orchestra",
+            "Singer",
+            "Musician",
+            "Traditional Drummer",
+            "Kandyan Dancer",
+            "Comedian",
+            "Magician",
+            "Fire Performer",
+            "MC / Event Host",
+            "Wedding Host"
+          ]
+        },
+        {
+          "name": "Event Decoration",
+          "children": [
+            "Poruwa Decorator",
+            "Floral Decorator",
+            "Birthday Decorator",
+            "Balloon Decorator",
+            "Stage Decorator",
+            "Theme Decorator",
+            "Corporate Event Decorator",
+            "Exhibition Stand Decorator"
+          ]
+        },
+        {
+          "name": "Photography & Videography",
+          "children": [
+            "Wedding Photographer",
+            "Wedding Videographer",
+            "Candid Photographer",
+            "Event Photographer",
+            "Product Photographer",
+            "Fashion Photographer",
+            "Food Photographer",
+            "Corporate Photographer",
+            "Drone Photographer",
+            "Baby Photographer",
+            "Pre Wedding Photographer",
+            "Portrait Photographer",
+            "Video Editor",
+            "Photo Editor",
+            "Album Designer",
+            "Animation Studio",
+            "VFX Studio",
+            "Photo & Video Studio",
+            "Wedding Photography & Videography",
+            "Photo Studio & Printing",
+            "Drone Photography & Videography",
+            "Pre Shoot Photography",
+            "Birthday Party Photography",
+            "Industrial / Product Photography",
+            "Maternity Photographer",
+            "Photo Editing / Color Grading Service"
+          ]
+        },
+        {
+          "name": "Cinemas & Theaters",
+          "children": [
+            "Cinema / Movie Theater",
+            "IMAX Theater",
+            "Multiplex",
+            "Drama Theater",
+            "Auditorium",
+            "Convention Center",
+            "Banquet Hall / Function Hall",
+            "Wedding Hall / Reception Venue",
+            "Concert Hall",
+            "Cultural Center"
+          ]
+        },
+        {
+          "name": "Recreation & Amusement",
+          "children": [
+            "Amusement Center",
+            "Arcade Game Center",
+            "Bowling Alley",
+            "Billiard & Snooker Center",
+            "Escape Room",
+            "VR Game Center",
+            "Gaming Cafe",
+            "Laser Tag Center",
+            "Amusement Park",
+            "Trampoline Park",
+            "Go Kart Center",
+            "Mini Golf Center",
+            "Paintball Center",
+            "Kids Play Area",
+            "Family Entertainment Center"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Beauty & Personal Care",
+      "iconKey": "l1_beauty_personal_care",
+      "children": [
+        {
+          "name": "Salons",
+          "children": [
+            "Unisex Salon",
+            "Ladies Salon",
+            "Ladies Beauty Parlour",
+            "Men’s Salon",
+            "Barber Shop",
+            "Kids Salon",
+            "Bridal Salon",
+            "Luxury Salon",
+            "Budget Salon",
+            "Mobile Salon Service",
+            "Salon & Spa",
+            "Salon & Beauty Academy",
+            "Chain Salon / Franchise Salon",
+            "Kids Salon / Children’s Salon",
+            "Hair & Beauty Salon"
+          ]
+        },
+        {
+          "name": "Hair Services",
+          "children": [
+            "Hair Stylist",
+            "Hair Dresser",
+            "Hair Coloring Service",
+            "Hair Highlighting",
+            "Hair Straightening & Smoothening",
+            "Hair Spa",
+            "Hair Fall Treatment",
+            "Hair Extension Service",
+            "Hair Transplant Clinic",
+            "Hair Balayage / Ombre Service",
+            "Keratin Treatment Service",
+            "Brazilian Blowout / Rebonding Service",
+            "Scalp Treatment Service",
+            "Wig Maker & Dealer"
+          ]
+        },
+        {
+          "name": "Makeup Services",
+          "children": [
+            "Bridal Makeup Artist",
+            "Party Makeup Artist",
+            "Freelance Makeup Artist",
+            "Makeup Studio",
+            "Airbrush & HD Makeup",
+            "Permanent Makeup Service",
+            "Microblading Service",
+            "Lash Extension Service"
+          ]
+        },
+        {
+          "name": "Skin Care",
+          "children": [
+            "Facial Service",
+            "Anti Aging Treatment",
+            "Acne Treatment",
+            "Skin Brightening Treatment",
+            "Pigmentation Treatment",
+            "Tan Removal",
+            "Laser Skin Treatment",
+            "Chemical Peel Service",
+            "Microdermabrasion Service",
+            "IPL Treatment",
+            "Radiofrequency Skin Treatment",
+            "Stretch Mark Treatment",
+            "Scar Treatment"
+          ]
+        },
+        {
+          "name": "Hair Removal",
+          "children": [
+            "Waxing Service",
+            "Threading Service",
+            "Laser Hair Removal",
+            "IPL Hair Removal",
+            "Electrolysis"
+          ]
+        },
+        {
+          "name": "Nail Services",
+          "children": [
+            "Manicure & Pedicure",
+            "Gel Nails",
+            "Acrylic Nails",
+            "Nail Extensions",
+            "Nail Art Studio",
+            "Nail Spa",
+            "Gel Nail Service",
+            "Acrylic Nail Service",
+            "3D Nail Art Studio",
+            "Chrome Nail Service"
+          ]
+        },
+        {
+          "name": "Spa & Massage",
+          "children": [
+            "Spa",
+            "Full Body Massage",
+            "Thai Massage",
+            "Swedish Massage",
+            "Aromatherapy Massage",
+            "Hot Stone Massage",
+            "Sports Massage",
+            "Couple Massage",
+            "Body Scrub & Polishing Service",
+            "Body Wrap / Detox Treatment",
+            "Hydro Therapy Service",
+            "Foot Massage",
+            "Head Massage",
+            "Body Scrub & Polish",
+            "Body Wrap",
+            "Detox Treatment",
+            "Hydrotherapy"
+          ]
+        },
+        {
+          "name": "Bridal Services",
+          "children": [
+            "Bridal Beauty Package",
+            "Pre Bridal Treatment",
+            "Bridal Hair Service",
+            "Bridal Skin Treatment",
+            "Bridal Spa Package",
+            "Mehendi / Henna Artist",
+            "Bridal Mehendi Service"
+          ]
+        },
+        {
+          "name": "Tattoo & Piercing",
+          "children": [
+            "Tattoo Studio",
+            "Tattoo Artist",
+            "Tattoo Removal Service",
+            "Ear Piercing",
+            "Nose Piercing",
+            "Body Piercing"
+          ]
+        },
+        {
+          "name": "Weight & Wellness",
+          "children": [
+            "Weight Loss Center",
+            "Slimming Center",
+            "Diet Center",
+            "Dietitian / Nutritionist",
+            "Body Contouring",
+            "Wellness Center",
+            "Ayurvedic Wellness Center",
+            "Detox Center",
+            "Anti Aging Center"
+          ]
+        },
+        {
+          "name": "Men’s Grooming",
+          "children": [
+            "Men’s Grooming Center",
+            "Beard Styling & Grooming",
+            "Men’s Facial Service",
+            "Men’s Spa",
+            "Men’s Hair Styling"
+          ]
+        },
+        {
+          "name": "Beauty Training",
+          "children": [
+            "Beauty School",
+            "Beauty Academy",
+            "Cosmetology School",
+            "Makeup Artist Course",
+            "Hair Styling Course",
+            "Nail Technician Course",
+            "Spa Therapy Course",
+            "Barber Training Course",
+            "First Aid Training Course"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sports & Fitness",
+      "iconKey": "l1_sports_fitness",
+      "children": [
+        {
+          "name": "Gyms & Fitness Centers",
+          "children": [
+            "Gym",
+            "Fitness Center",
+            "Health Club",
+            "Ladies Gym",
+            "24 Hour Gym",
+            "CrossFit Gym",
+            "Personal Training Studio",
+            "Fitness Boot Camp"
+          ]
+        },
+        {
+          "name": "Yoga & Mind Body",
+          "children": [
+            "Yoga Studio",
+            "Yoga Center",
+            "Pilates Studio",
+            "Meditation Center",
+            "Tai Chi Studio",
+            "Mindfulness Center"
+          ]
+        },
+        {
+          "name": "Group Fitness",
+          "children": [
+            "Zumba Class",
+            "Aerobics Class",
+            "Dance Fitness Class",
+            "Kickboxing Class",
+            "Boxing Fitness",
+            "HIIT Class",
+            "Indoor Cycling Class",
+            "Aqua Aerobics"
+          ]
+        },
+        {
+          "name": "Sports Coaching",
+          "children": [
+            "Cricket Academy",
+            "Football Academy",
+            "Basketball Coaching",
+            "Volleyball Coaching",
+            "Netball Coaching",
+            "Rugby Coaching",
+            "Badminton Academy",
+            "Tennis Academy",
+            "Table Tennis Coaching",
+            "Swimming Academy",
+            "Athletics Coaching",
+            "Golf Coaching",
+            "Gymnastics Center",
+            "Skating Academy",
+            "Cycling Club",
+            "Archery Club",
+            "Squash Coaching",
+            "Wrestling Training",
+            "Martial Arts Center",
+            "Karate Class",
+            "Taekwondo School",
+            "Judo Class",
+            "Multi Sport Academy",
+            "Kids Sports Academy"
+          ]
+        },
+        {
+          "name": "Sports Facilities",
+          "children": [
+            "Cricket Ground",
+            "Football Field",
+            "Tennis Court",
+            "Basketball Court",
+            "Badminton Court",
+            "Squash Court",
+            "Swimming Pool",
+            "Golf Course",
+            "Athletics Track",
+            "Indoor Sports Complex",
+            "Sports Stadium",
+            "Gymnasium",
+            "Skating Rink",
+            "Shooting Range"
+          ]
+        },
+        {
+          "name": "Sports Retail",
+          "children": [
+            "Sports Equipment Shop",
+            "Cricket Equipment Shop",
+            "Fitness Equipment Shop",
+            "Sports Supplement Shop",
+            "Bicycle Shop & Repair",
+            "Sports Wear & Shoes Shop",
+            "Trophy & Medal Supplier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Local & Community",
+      "iconKey": "l1_local_community",
+      "children": [
+        {
+          "name": "Religious Places",
+          "children": [
+            "Buddhist Temple",
+            "Viharaya",
+            "Dagoba",
+            "Pirivena",
+            "Hindu Kovil",
+            "Shiva Temple",
+            "Murugan Kovil",
+            "Pillaiyar Kovil",
+            "Catholic Church",
+            "Catholic Cathedral",
+            "Protestant Church",
+            "Anglican Church",
+            "Methodist Church",
+            "Baptist Church",
+            "Pentecostal Church",
+            "Evangelical Church",
+            "Mosque",
+            "Grand Mosque",
+            "Islamic Center",
+            "Madrasa",
+            "Sikh Temple",
+            "Devale"
+          ]
+        },
+        {
+          "name": "Government Offices",
+          "children": [
+            "Government Ministry",
+            "District Secretariat",
+            "Divisional Secretariat",
+            "Grama Niladhari Office",
+            "Provincial Council Office",
+            "Land Registry Office",
+            "Inland Revenue Office",
+            "Customs Department",
+            "Immigration Office",
+            "Passport Office",
+            "National ID Card Office",
+            "Birth & Death Registry",
+            "Registrar of Marriages",
+            "Police Station",
+            "Traffic Police",
+            "Tourist Police",
+            "Magistrate Court",
+            "District Court",
+            "High Court",
+            "Fire Station",
+            "Disaster Management Center",
+            "Public Library",
+            "Electricity Board Office",
+            "Water Board Office",
+            "Samurdhi Office",
+            "Embassy",
+            "Foreign Consulate",
+            "Labour Tribunal",
+            "Consumer Affairs Authority",
+            "BOI Office",
+            "Export Development Board",
+            "Urban Development Authority",
+            "Pradeshiya Sabha",
+            "Municipal Council",
+            "Revenue Department Office",
+            "Customs Department Office",
+            "Inland Revenue Department",
+            "National Identity Card Office",
+            "Traffic Police Station",
+            "Tourist Police Station",
+            "Criminal Investigation Department",
+            "Coast Guard Station",
+            "Probation Department",
+            "Child Protection Office",
+            "Women’s Bureau"
+          ]
+        },
+        {
+          "name": "NGOs & Social Services",
+          "children": [
+            "Charity Organization",
+            "Medical Aid Service",
+            "Mental Health Support Organization",
+            "Food Bank",
+            "Homeless Shelter",
+            "Orphanage",
+            "Child Welfare Organization",
+            "Family Counseling Center",
+            "Disability Support Service",
+            "Elder Care Center",
+            "Senior Citizen Center",
+            "Volunteer Organization",
+            "Youth Support Organization",
+            "Community Development Organization",
+            "Environmental Organization",
+            "Wildlife Conservation Organization",
+            "Animal Rescue Service",
+            "Disaster Relief Organization",
+            "Microfinance NGO",
+            "Skills Training NGO",
+            "Human Rights Organization",
+            "Legal Aid Organization",
+            "HIV/AIDS Support Center",
+            "Refugee Support Service",
+            "Foster Care Service",
+            "Women’s Shelter Service",
+            "Assisted Living Service",
+            "Youth Support Service"
+          ]
+        },
+        {
+          "name": "Traditional Professions",
+          "children": [
+            "Gevara",
+            "Traditional Dancer",
+            "Traditional Musician",
+            "Traditional Instrument Maker",
+            "Mask Carver",
+            "Wood Carver",
+            "Stone Carver",
+            "Brass Worker",
+            "Pottery Maker",
+            "Basket Weaver",
+            "Mat Weaver",
+            "Lace Maker",
+            "Batik Maker",
+            "Traditional Painter",
+            "Traditional Jewelry Maker",
+            "Lacquer Ware Maker",
+            "Wedakama",
+            "Herbal Medicine Maker",
+            "Astrologer",
+            "Horoscope Service",
+            "Hindu Priest",
+            "Traditional Cook",
+            "Numerologist",
+            "Palmist",
+            "Feng Shui Consultant",
+            "Tarot Reader",
+            "Marriage Broker / Matchmaker",
+            "Poruwa Ceremony Service",
+            "Blacksmith",
+            "Potter",
+            "Weaver",
+            "Brass & Copper Worker",
+            "Cane & Bamboo Worker",
+            "Traditional Drum Maker",
+            "Mask Maker",
+            "Lacquer Craft Worker",
+            "Shell Craft Maker",
+            "Coconut Shell Craft Maker",
+            "Palm Leaf Product Maker",
+            "Traditional Toy Maker"
+          ]
+        },
+        {
+          "name": "Gem Business",
+          "children": [
+            "Blue Sapphire Dealer",
+            "Yellow Sapphire Dealer",
+            "Pink Sapphire Dealer",
+            "Star Sapphire Dealer",
+            "Padparadscha Dealer",
+            "Ruby Dealer",
+            "Emerald Dealer",
+            "Moonstone Dealer",
+            "Cat’s Eye Dealer",
+            "Diamond Dealer",
+            "Pearl Dealer",
+            "Gem Cutter",
+            "Gem Polisher",
+            "Gem Appraiser",
+            "Gem Testing Lab",
+            "Gem Broker"
+          ]
+        },
+        {
+          "name": "Handicrafts & Homemade Products",
+          "children": [
+            "Wood Carving Shop",
+            "Stone Craft Shop",
+            "Basket & Cane Craft Shop",
+            "Brass Craft Shop",
+            "Pottery & Ceramic Shop",
+            "Traditional Mask Shop",
+            "Coconut Shell Craft Shop",
+            "Palm Leaf Craft Shop",
+            "Handmade Jewelry Shop",
+            "Handmade Soap Shop",
+            "Handmade Candle Maker",
+            "Handmade Bag & Purse Maker",
+            "Resin Art & Craft Maker",
+            "Crochet & Knitting Maker",
+            "Handmade Gift Box Maker",
+            "Dried Flower & Wreath Maker",
+            "Custom Hamper & Gift Basket Service",
+            "Eco-Friendly Product Maker",
+            "Upcycled / Recycled Craft Maker",
+            "Handmade Greeting Card Maker",
+            "Clay Art & Miniature Maker"
+          ]
+        },
+        {
+          "name": "Digital Creators & Freelancers",
+          "children": [
+            "Social Media Influencer",
+            "YouTuber",
+            "TikTok Creator",
+            "Instagram Creator",
+            "Blogger",
+            "Travel Blogger",
+            "Food Blogger",
+            "Podcaster",
+            "Online Course Creator",
+            "E-commerce Store Owner",
+            "Dropshipper",
+            "Affiliate Marketer",
+            "Freelance Designer",
+            "Freelance Developer",
+            "Freelance Writer",
+            "Freelance Photographer",
+            "Freelance Videographer",
+            "Virtual Assistant",
+            "Social Media Manager",
+            "Content Creator",
+            "Digital Content Writer",
+            "SEO Freelancer",
+            "Voiceover Artist",
+            "Music Producer",
+            "Video Editor",
+            "Data Entry Freelancer",
+            "WhatsApp Channel Owner",
+            "Telegram Channel Owner",
+            "Graphic Design Freelancer",
+            "UI/UX Design Freelancer",
+            "Mobile App Freelancer",
+            "Transcription Service Freelancer",
+            "Proofreading & Editing Freelancer",
+            "Resume / CV Writing Service"
+          ]
+        },
+        {
+          "name": "Funeral Services",
+          "children": [
+            "Funeral Director",
+            "Funeral Home",
+            "Hearse Service",
+            "Coffin & Casket Maker",
+            "Funeral Flower Service",
+            "Funeral Catering",
+            "Cremation Service",
+            "Burial Service",
+            "Funeral Printing",
+            "Dana / Almsgiving Organizer"
+          ]
+        },
+        {
+          "name": "Telecommunications",
+          "children": [
+            "Mobile Network Provider",
+            "Internet Service Provider",
+            "Fiber Broadband Provider",
+            "Cable TV Provider",
+            "Satellite TV Provider",
+            "Telecom Tower Service",
+            "Mobile Reload / Top-Up Agent",
+            "Dialog Dealer",
+            "Mobitel Dealer",
+            "Airtel Dealer",
+            "Hutch Dealer",
+            "SLT Dealer"
+          ]
+        },
+        {
+          "name": "Waste Management & Recycling",
+          "children": [
+            "Waste Collection Service",
+            "Garbage Collection Service",
+            "Recycling Center",
+            "E-Waste Collection",
+            "Scrap Dealer",
+            "Paper Recycling",
+            "Plastic Recycling",
+            "Metal Scrap Dealer",
+            "Sewage Treatment Service"
+          ]
+        },
+        {
+          "name": "Community Facilities",
+          "children": [
+            "Community Hall",
+            "Community Center",
+            "Public Park",
+            "Playground",
+            "Public Toilet",
+            "Public Market",
+            "Cemetery",
+            "Crematorium",
+            "Reading Room",
+            "Training Hall / Seminar Hall for Hire",
+            "Elders’ Home / Retirement Home",
+            "Children’s Home",
+            "Rehabilitation Center"
+          ]
+        }
+      ]
+    }
+  ]
+}

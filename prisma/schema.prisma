@@ -1,0 +1,3789 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================
+// ADMIN USER MODEL
+// ============================================
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  adminId      String    @unique // AD-LK-XXXXXXXX format
+  email        String    @unique
+  mobile       String?   @unique
+  fullName     String
+  passwordHash String
+  salt         String
+  role         AdminRole @default(MODERATOR)
+  permissions  String[] // Array of permission codes
+  isActive     Boolean   @default(true)
+
+  // Security fields
+  lastLoginAt           DateTime?
+  lastPasswordChangeAt  DateTime?
+  passwordResetRequired Boolean   @default(false)
+
+  // Audit trail
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdBy String? // Admin who created this user
+
+  // Relations
+  sellerReviews         SellerReview[]         // Reviews performed by this admin
+  accountUpdateReviews  AccountUpdateReview[]  // Account update reviews performed by this admin
+
+  @@index([email])
+  @@index([role])
+  @@map("admin_users")
+}
+
+enum AdminRole {
+  SUPER_ADMIN // Full access
+  ADMIN // Full access except admin management
+  MODERATOR // Seller review and approval
+  VIEWER // Read-only access
+}
+
+// ============================================
+// SELLER REVIEW MODEL (Tracks admin review sessions)
+// ============================================
+
+model SellerReview {
+  id       String        @id @default(cuid())
+  sellerId String
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  adminId  String
+  admin    AdminUser     @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  // Review details
+  reviewType   ReviewType // STORE, BUSINESS_DETAILS, BANK_DETAILS
+  reviewAction ReviewAction // APPROVED, REJECTED, EDITED
+
+  // Field-level decisions (JSON for flexibility)
+  fieldDecisions Json? // { fieldName: { status: 'approved'|'rejected', reasons: [], customReason: '' } }
+
+  // Overall decision
+  overallStatus ReviewStatus // APPROVED, REJECTED
+
+  // Admin notes
+  adminNotes String?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  @@index([sellerId])
+  @@index([adminId])
+  @@index([reviewType])
+  @@index([createdAt])
+  @@map("seller_reviews")
+}
+
+model AccountUpdateReview {
+  id       String        @id @default(cuid())
+  sellerId String
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  adminId  String
+  admin    AdminUser     @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  // Change type being reviewed
+  changeType AccountUpdateChangeType // STORE_NAME, COMPANY_INFO, etc.
+
+  // Reference to the specific change (for tracking)
+  changeId String? // Optional composite ID like "companyInfo_123"
+
+  // Field-level decisions (JSON for flexibility)
+  fieldDecisions Json? // { fieldName: { status: 'APPROVED'|'REJECTED', reasons: [], customReason: '' } }
+
+  // Admin notes
+  adminNotes String?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  @@index([sellerId])
+  @@index([adminId])
+  @@index([changeType])
+  @@index([createdAt])
+  @@map("account_update_reviews")
+}
+
+enum AccountUpdateChangeType {
+  STORE_NAME
+  COMPANY_INFO
+  PERSON_IN_CHARGE
+  SELLER_INFO
+  BUSINESS_TYPE
+  BANK_DETAILS
+}
+
+enum ReviewType {
+  STORE
+  BUSINESS_DETAILS
+  BANK_DETAILS
+  ADDRESS_DETAILS
+}
+
+enum ReviewAction {
+  APPROVED
+  REJECTED
+  EDITED_AND_APPROVED
+}
+
+enum ReviewStatus {
+  APPROVED
+  REJECTED
+}
+
+// ============================================
+// USER MODEL (Buyer/Consumer)
+// ============================================
+
+model User {
+  id                             String     @id @default(cuid())
+  userId                         String     @unique // PL-USER-LK-XXXXXXX
+  fullName                       String?
+  username                       String?    @unique
+  email                          String?    @unique
+  mobile                         String?    @unique
+  mobileVerified                 Boolean    @default(false)
+  whatsappNumber                 String?    @unique
+  whatsappVerified               Boolean    @default(false)
+  emailVerified                  Boolean    @default(false)
+  passwordHash                   String?
+  salt                           String?
+  birthday                       DateTime?
+  gender                         Gender?
+  nationalityId                  String? // Reference to Country
+  nationality                    Country?   @relation(fields: [nationalityId], references: [id])
+  pendingEmail                   String?
+  pendingEmailChangeExpiresAt    DateTime?
+  pendingWhatsapp                String?
+  pendingWhatsappChangeExpiresAt DateTime?
+  pendingMobile                  String?
+  pendingMobileChangeExpiresAt   DateTime?
+  profilePictureUrl              String?
+  createdAt                      DateTime   @default(now())
+  lastLoginAt                    DateTime?
+  status                         UserStatus @default(ACTIVE)
+  authMethod                     AuthMethod @default(PASSWORD)
+  socialLoginId                  String?
+  preferences                    Json? // { language: "si", notifications: true, darkMode: false }
+  timezone                       String     @default("Asia/Colombo")
+  termsAccepted                  Boolean    @default(false)
+  termsAcceptedAt                DateTime?
+
+  // Account deletion lifecycle
+  isAnonymized        Boolean   @default(false)
+  anonymizedAt        DateTime?
+  emailHashHmac       String?   @unique
+  mobileHashHmac      String?   @unique
+  pendingDeletionAt        DateTime?
+  scheduledDeletionAt      DateTime?
+  pendingDeletionExpiresAt DateTime?
+
+  otps            Otp[]
+  socialProviders UserSocialProvider[]
+  addresses       UserAddress[]
+  productViews    UserProductView[]
+  storeViews      UserStoreView[]
+  cart            Cart?
+  purchases      Purchase[]
+  deletionRequests AccountDeletionRequest[]
+  wishlist        Wishlist?
+  ownedBusinesses Business[] @relation("OwnedBusinesses")
+  galleryUploads  BusinessGalleryImage[] @relation("BusinessGalleryUploads")
+  savedBusinesses BusinessSave[]
+  businessReviews BusinessReview[]
+  businessReviewHelpful BusinessReviewHelpful[]
+  businessQuestions BusinessQuestion[]
+  businessAnswers BusinessAnswer[]
+  businessReports BusinessReport[]
+
+  // Q&A + Ratings & Reviews (buyer submission)
+  productQuestions     ProductQuestion[]
+  productReviews       ProductReview[]
+  productReviewHelpful ProductReviewHelpful[]
+  storeRatings         StoreRating[]
+  storeRatingHelpful   StoreRatingHelpful[]
+
+  @@index([status])
+  @@index([scheduledDeletionAt])
+  @@map("users")
+}
+
+model Otp {
+  id        String     @id @default(cuid())
+  mobile    String
+  code      String
+  expiresAt DateTime
+  verified  Boolean    @default(false)
+  purpose   OtpPurpose @default(SIGNUP)
+  createdAt DateTime   @default(now())
+  userId    String?
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([mobile, verified])
+  @@index([mobile, purpose, verified])
+  @@map("otps")
+}
+
+// Stores one row per social provider linked to a buyer account.
+// A user can have multiple rows (e.g. both GOOGLE and FACEBOOK linked).
+// This replaces the single User.socialLoginId field for social lookups.
+model UserSocialProvider {
+  id        String         @id @default(cuid())
+  userId    String
+  provider  SocialProvider
+  socialId  String         // the sub (Google) or id (Facebook) from the provider
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+
+  // A social ID can only belong to one user account
+  @@unique([provider, socialId])
+  // A user can only link one account per provider
+  @@unique([userId, provider])
+  @@map("user_social_providers")
+}
+
+enum SocialProvider {
+  GOOGLE
+  FACEBOOK
+  APPLE
+}
+
+enum OtpPurpose {
+  SIGNUP
+  LOGIN
+  PASSWORD_RESET
+  EMAIL_VERIFY
+  EMAIL_CHANGE
+  MOBILE_CHANGE
+  WHATSAPP_CHANGE
+  PASSWORD_CHANGE
+  ACCOUNT_DELETION
+  BUSINESS_MOBILE_VERIFY
+  BUSINESS_WHATSAPP_VERIFY
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_DELETION
+  DELETED
+}
+
+enum AuthMethod {
+  PASSWORD
+  GOOGLE
+  FACEBOOK
+  APPLE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum AddressType {
+  HOME
+  WORK
+}
+
+// ============================================
+// USER ADDRESS MODEL (Buyer Delivery Addresses)
+// ============================================
+
+model UserAddress {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type      AddressType
+  isDefault Boolean     @default(false)
+
+  contactName   String
+  contactNumber String
+
+  addressLine1 String
+  addressLine2 String?
+
+  countryId  String
+  country    Country  @relation("UserAddressCountry", fields: [countryId], references: [id])
+  provinceId String
+  province   Province @relation("UserAddressProvince", fields: [provinceId], references: [id])
+  districtId String
+  district   District @relation("UserAddressDistrict", fields: [districtId], references: [id])
+  cityId     String
+  city       City     @relation("UserAddressCity", fields: [cityId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchases Purchase[]
+
+  @@index([userId])
+  @@index([userId, isDefault])
+  @@map("user_addresses")
+}
+
+// ============================================
+// PRODUCT VIEW TRACKING MODELS
+// ============================================
+
+model UserProductView {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  viewedAt  DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([userId, viewedAt])
+  @@map("user_product_views")
+}
+
+model ProductViewSession {
+  id        String   @id @default(cuid())
+  guestId   String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  viewedAt  DateTime @default(now())
+
+  @@unique([guestId, productId])
+  @@index([viewedAt])
+  @@map("product_view_sessions")
+}
+
+model UserStoreView {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storeId  String
+  store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  viewedAt DateTime @default(now())
+
+  @@unique([userId, storeId])
+  @@index([userId, viewedAt])
+  @@map("user_store_views")
+}
+
+model StoreViewSession {
+  id       String   @id @default(cuid())
+  guestId  String
+  storeId  String
+  store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  viewedAt DateTime @default(now())
+
+  @@unique([guestId, storeId])
+  @@index([viewedAt])
+  @@map("store_view_sessions")
+}
+
+model SearchLog {
+  id         String   @id @default(cuid())
+  term       String
+  userId     String?
+  guestId    String?
+  searchedAt DateTime @default(now())
+
+  @@index([userId, searchedAt])
+  @@index([guestId, searchedAt])
+  @@index([term])
+  @@map("search_logs")
+}
+
+// ============================================
+// PARTNER/SELLER MODELS (Ecommerce Service)
+// ============================================
+
+model SellerAccount {
+  id                     String           @id @default(cuid())
+  partnerId              String           @unique // PP-LK-EC-XXXXXXXX format
+  email                  String           @unique
+  mobile                 String           @unique
+  mobileVerified         Boolean          @default(false)
+  emailVerified          Boolean          @default(false)
+  passwordHash           String
+  salt                   String
+  isRegistrationComplete Boolean          @default(false) // True when ALL steps are APPROVED
+  createdAt              DateTime         @default(now())
+  lastLoginAt            DateTime?
+  status                 SellerStatus     @default(ACTIVE)
+  authMethod             SellerAuthMethod @default(PASSWORD)
+  socialLoginId          String?
+  termsAccepted          Boolean          @default(false)
+  termsAcceptedAt        DateTime?
+  timezone               String           @default("Asia/Colombo")
+
+  // Registration review status (aggregated view)
+  registrationStatus RegistrationStatus @default(INCOMPLETE) // Overall registration status
+
+  // Review claim fields (soft lock for admin review)
+  claimedBy     String? // Admin ID who claimed for review
+  claimedByName String? // Admin name (for display)
+  claimedAt     DateTime? // When claimed
+
+  // Reminder tracking
+  lastReminderSentAt DateTime? // When last reminder was sent (7-day cooldown)
+
+  // Security fields
+  lastPasswordChangeAt  DateTime?
+  passwordResetRequired Boolean   @default(false)
+
+  // Pending change fields (for future use)
+  pendingEmail                 String?
+  pendingEmailChangeExpiresAt  DateTime?
+  pendingMobile                String?
+  pendingMobileChangeExpiresAt DateTime?
+
+  // Account deletion lifecycle
+  isAnonymized        Boolean   @default(false)
+  anonymizedAt        DateTime?
+  emailHashHmac       String?   @unique
+  mobileHashHmac      String?   @unique
+  pendingDeletionAt        DateTime?
+  scheduledDeletionAt      DateTime?
+  pendingDeletionExpiresAt DateTime?
+
+  // Relations
+  otps                 SellerOtp[]
+  verifications        SellerVerification[]
+  store                Store? // One-to-one: seller has one store
+  businessDetails      BusinessDetails? // One-to-one: seller has one business details
+  bankDetails          BankDetails? // One-to-one: seller has one bank details
+  addressDetails       SellerAddressDetails? // One-to-one: seller has one address details
+  reviews              SellerReview[] // Admin reviews for this seller
+  accountUpdateReviews AccountUpdateReview[] // Account update reviews for this seller
+
+  // Media Center Relations
+  mediaFolders MediaFolder[] // Seller's media folders
+  mediaFiles   MediaFile[] // Seller's media files
+
+  // Product Relations
+  products Product[] // Seller's products
+
+  // Order Relations
+  orders Order[]
+
+  deletionRequests SellerDeletionRequest[]
+  payouts          Payout[]
+
+  // Q&A + Ratings & Reviews (seller response side)
+  productAnswers   ProductAnswer[]   // Answers this seller provided on their product questions
+  storeRatings     StoreRating[]      // Ratings & reviews on this seller's store
+
+  @@index([registrationStatus])
+  @@index([status])
+  @@index([scheduledDeletionAt])
+  @@map("seller_accounts")
+}
+
+model SellerOtp {
+  id         String           @id @default(cuid())
+  identifier String // Mobile number or email
+  code       String
+  expiresAt  DateTime
+  verified   Boolean          @default(false)
+  purpose    SellerOtpPurpose @default(SIGNUP)
+  createdAt  DateTime         @default(now())
+  sellerId   String?
+  seller     SellerAccount?   @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@index([identifier, verified])
+  @@map("seller_otps")
+}
+
+model SellerVerification {
+  id                 String             @id @default(cuid())
+  sellerId           String
+  seller             SellerAccount      @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  verificationType   VerificationType
+  verificationStatus VerificationStatus @default(PENDING)
+  ipAddress          String?
+  deviceInfo         Json? // { browser, os, device, userAgent }
+  attemptedAt        DateTime           @default(now())
+  completedAt        DateTime?
+  failureReason      String?
+
+  // Sri Lanka specific: Colombo IP range monitoring
+  isSuspiciousIp Boolean @default(false)
+  geoLocation    Json? // { city, region, country, isp }
+
+  @@index([sellerId, verificationType])
+  @@map("seller_verifications")
+}
+
+// ============================================
+// STORE MODEL (Seller Registration - Step 1)
+// ============================================
+
+model Store {
+  id             String  @id @default(cuid())
+  storeId        String  @unique // PTS-LK-EC-XXXXXXXX format (Partner to Store)
+  storeName      String? // Required on submit, max 50 chars
+  storeNameLower String? // Lowercase for uniqueness check
+  description    String? // Store description
+
+  // Category IDs (Level 1 categories only - stored as array for convenience)
+  categoryIds String[] // Array of Level 1 category IDs (denormalized for quick access)
+
+  // Store branding
+  logo   String? // Logo URL
+  banner String? // Banner URL
+  url    String? // Store URL/slug
+
+  // Holiday mode settings
+  isHolidayMode          Boolean   @default(false)
+  holidayModeStartDate   DateTime?
+  holidayModeEndDate     DateTime?
+  holidayModeAutoEnabled Boolean   @default(false) // True if holiday mode was auto-activated due to 180 days inactivity
+
+  // Status tracking
+  status StoreStatus @default(ACTIVE)
+
+  // Admin Review - Field-level decisions
+  storeNameReviewStatus  FieldReviewStatus? // APPROVED, REJECTED, PENDING
+  storeNameReviewReasons String[] // Array of rejection reason codes
+  storeNameCustomReason  String? // Custom rejection reason
+  storeNameEditedValue   String? // If admin edited the store name (Edit & Approve)
+
+  // Admin commands (legacy - kept for backward compatibility)
+  adminCommands Json? // { command: string, reason: string, commandedAt: DateTime, commandedBy: string }
+
+  // Review metadata
+  reviewedBy  String? // Admin ID who reviewed
+  reviewedAt  DateTime? // When reviewed
+  reviewNotes String? // Admin notes
+
+  // Relation to seller
+  sellerId String        @unique
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // Relation to categories (many-to-many with referential integrity)
+  storeCategories StoreCategory[]
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  submittedAt   DateTime? // When store details were submitted
+  approvedAt    DateTime? // When admin approved
+  rejectedAt    DateTime? // When admin rejected
+  resubmittedAt DateTime? // When seller resubmitted after rejection
+
+  // Store name update tracking (for 180-day restriction)
+  storeNameLastUpdatedAt DateTime? // When store name was last updated (approved)
+  storeNameCanUpdateAfter DateTime? // Calculated: lastUpdatedAt + 180 days
+
+  // ==================== PENDING STORE NAME CHANGE (ACCOUNT UPDATE) ====================
+  // Used when seller updates store name after account approval (requires re-approval)
+  pendingStoreName              String?
+  pendingStoreNameUrl           String?
+  pendingStoreNameOriginalName  String? // Original name before change (for display)
+  pendingStoreNameSubmittedAt   DateTime?
+  pendingStoreNameReviewStatus   FieldReviewStatus? // PENDING, APPROVED, REJECTED
+  pendingStoreNameReviewReasons  String[] @default([])
+  pendingStoreNameCustomReason   String?
+  pendingStoreNameReviewedAt     DateTime?
+  pendingStoreNameReviewedBy     String? // Admin ID
+  pendingStoreNameAutoRevertAt   DateTime? // 48 hours after rejection
+  pendingStoreNameFieldDecisions Json? // Field-level decisions: { fieldName: { status, reasons, customReason } }
+
+  // View tracking
+  viewCount  Int              @default(0)
+  userViews  UserStoreView[]
+  guestViews StoreViewSession[]
+
+  @@index([storeNameLower])
+  @@index([status])
+  @@map("stores")
+}
+
+// ============================================
+// BUSINESS DETAILS MODEL (Seller Registration - Step 2)
+// ============================================
+
+model BusinessDetails {
+  id        String @id @default(cuid())
+  partnerId String @unique // PP-LK-EC-XXXXXXXX
+  storeId   String @unique // PTS-LK-EC-XXXXXXXX
+
+  // Business Type Selection (Required)
+  businessType BusinessType? // LOCAL_SELLER or COMPANY
+
+  // ==================== LOCAL SELLER FIELDS ====================
+  sellerFullName         String? // Required for LOCAL_SELLER
+  sellerIdType           IdType? // NIC or PASSPORT
+  sellerNicNumber        String? // Required if sellerIdType = NIC, unique
+  sellerPassportNumber   String? // Required if sellerIdType = PASSPORT, unique
+  sellerNicFrontUrl      String? // Required if sellerIdType = NIC
+  sellerNicBackUrl       String? // Required if sellerIdType = NIC
+  sellerPassportUrl      String? // Required if sellerIdType = PASSPORT
+  sellerWhatsappNumber   String? // Required for LOCAL_SELLER, unique
+  sellerWhatsappVerified Boolean @default(false)
+
+  // ==================== COMPANY FIELDS ====================
+  legalName                   String? // Required for COMPANY, unique
+  legalForm                   String? // Required for COMPANY
+  businessRegistrationNumber  String? // Required for COMPANY, unique
+  businessRegistrationCertUrl String? // Required for COMPANY
+
+  // Person in Charge (PIC) - Required for COMPANY
+  picFullName              String? // Required for COMPANY
+  picIdType                IdType? // NIC or PASSPORT
+  picNicNumber             String? // Required if picIdType = NIC
+  picPassportNumber        String? // Required if picIdType = PASSPORT
+  picNicFrontUrl           String? // Required if picIdType = NIC
+  picNicBackUrl            String? // Required if picIdType = NIC
+  picPassportUrl           String? // Required if picIdType = PASSPORT
+  businessWhatsappNumber   String? // Required for COMPANY, unique
+  businessWhatsappVerified Boolean @default(false)
+
+  // ==================== FIELD-LEVEL REVIEW STATUS (LOCAL SELLER) ====================
+  sellerFullNameReviewStatus  FieldReviewStatus?
+  sellerFullNameReviewReasons String[]
+  sellerFullNameCustomReason  String?
+
+  sellerNicNumberReviewStatus  FieldReviewStatus?
+  sellerNicNumberReviewReasons String[]
+  sellerNicNumberCustomReason  String?
+
+  sellerPassportNumberReviewStatus  FieldReviewStatus?
+  sellerPassportNumberReviewReasons String[]
+  sellerPassportNumberCustomReason  String?
+
+  sellerNicFrontReviewStatus  FieldReviewStatus?
+  sellerNicFrontReviewReasons String[]
+  sellerNicFrontCustomReason  String?
+
+  sellerNicBackReviewStatus  FieldReviewStatus?
+  sellerNicBackReviewReasons String[]
+  sellerNicBackCustomReason  String?
+
+  sellerPassportReviewStatus  FieldReviewStatus?
+  sellerPassportReviewReasons String[]
+  sellerPassportCustomReason  String?
+
+  // ==================== FIELD-LEVEL REVIEW STATUS (COMPANY) ====================
+  legalNameReviewStatus  FieldReviewStatus?
+  legalNameReviewReasons String[]
+  legalNameCustomReason  String?
+
+  legalFormReviewStatus  FieldReviewStatus?
+  legalFormReviewReasons String[]
+  legalFormCustomReason  String?
+
+  businessRegNumberReviewStatus  FieldReviewStatus?
+  businessRegNumberReviewReasons String[]
+  businessRegNumberCustomReason  String?
+
+  businessRegCertReviewStatus  FieldReviewStatus?
+  businessRegCertReviewReasons String[]
+  businessRegCertCustomReason  String?
+
+  picFullNameReviewStatus  FieldReviewStatus?
+  picFullNameReviewReasons String[]
+  picFullNameCustomReason  String?
+
+  picNicNumberReviewStatus  FieldReviewStatus?
+  picNicNumberReviewReasons String[]
+  picNicNumberCustomReason  String?
+
+  picPassportNumberReviewStatus  FieldReviewStatus?
+  picPassportNumberReviewReasons String[]
+  picPassportNumberCustomReason  String?
+
+  picNicFrontReviewStatus  FieldReviewStatus?
+  picNicFrontReviewReasons String[]
+  picNicFrontCustomReason  String?
+
+  picNicBackReviewStatus  FieldReviewStatus?
+  picNicBackReviewReasons String[]
+  picNicBackCustomReason  String?
+
+  picPassportReviewStatus  FieldReviewStatus?
+  picPassportReviewReasons String[]
+  picPassportCustomReason  String?
+
+  // Status and Admin Actions
+  status        BusinessDetailsStatus @default(DISABLED)
+  adminCommands Json? // Legacy: { command: string, reason: string, commandedAt: DateTime, commandedBy: string }
+
+  // Review metadata
+  reviewedBy  String? // Admin ID who reviewed
+  reviewedAt  DateTime? // When reviewed
+  reviewNotes String? // Admin notes
+
+  // Relations
+  sellerId String        @unique
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  submittedAt   DateTime? // When business details were submitted
+  approvedAt    DateTime? // When admin approved
+  rejectedAt    DateTime? // When admin rejected
+  resubmittedAt DateTime? // When seller resubmitted after rejection
+
+  // ==================== ACCOUNT UPDATE TRACKING (24-HOUR RESTRICTIONS) ====================
+  companyInfoLastUpdatedAt  DateTime? // When company info was last updated (approved)
+  companyInfoCanUpdateAfter DateTime? // Calculated: lastUpdatedAt + 24 hours
+
+  picLastUpdatedAt  DateTime? // When PIC was last updated (approved)
+  picCanUpdateAfter DateTime? // Calculated: lastUpdatedAt + 24 hours
+
+  sellerInfoLastUpdatedAt  DateTime? // When seller info was last updated (approved)
+  sellerInfoCanUpdateAfter DateTime? // Calculated: lastUpdatedAt + 24 hours
+
+  businessTypeLastUpdatedAt  DateTime? // When business type was last changed (approved)
+  businessTypeCanUpdateAfter DateTime? // Calculated: lastUpdatedAt + 24 hours
+
+  // ==================== PENDING COMPANY INFO CHANGES (ACCOUNT UPDATE) ====================
+  pendingLegalName                   String?
+  pendingLegalForm                   String?
+  pendingBusinessRegistrationNumber  String?
+  pendingBusinessRegistrationCertUrl String?
+  pendingCompanyInfoSubmittedAt      DateTime?
+  pendingCompanyInfoReviewStatus     FieldReviewStatus?
+  pendingCompanyInfoReviewReasons    String[] @default([])
+  pendingCompanyInfoCustomReason     String?
+  pendingCompanyInfoReviewedAt       DateTime?
+  pendingCompanyInfoReviewedBy       String?
+  pendingCompanyInfoAutoRevertAt     DateTime?
+  pendingCompanyInfoFieldDecisions   Json? // Field-level decisions
+
+  // Individual field-level review status for company info (matching registration pattern)
+  pendingLegalNameReviewStatus                FieldReviewStatus?
+  pendingLegalNameReviewReasons               String[] @default([])
+  pendingLegalNameCustomReason                String?
+
+  pendingLegalFormReviewStatus                FieldReviewStatus?
+  pendingLegalFormReviewReasons               String[] @default([])
+  pendingLegalFormCustomReason                String?
+
+  pendingBusinessRegistrationNumberReviewStatus  FieldReviewStatus?
+  pendingBusinessRegistrationNumberReviewReasons String[] @default([])
+  pendingBusinessRegistrationNumberCustomReason  String?
+
+  pendingBusinessRegistrationCertReviewStatus  FieldReviewStatus?
+  pendingBusinessRegistrationCertReviewReasons String[] @default([])
+  pendingBusinessRegistrationCertCustomReason  String?
+
+  // ==================== PENDING PERSON IN CHARGE CHANGES (ACCOUNT UPDATE) ====================
+  pendingPicFullName       String?
+  pendingPicIdType         IdType?
+  pendingPicNicNumber      String?
+  pendingPicPassportNumber String?
+  pendingPicNicFrontUrl    String?
+  pendingPicNicBackUrl     String?
+  pendingPicPassportUrl    String?
+  pendingPicSubmittedAt    DateTime?
+  pendingPicReviewStatus    FieldReviewStatus?
+  pendingPicReviewReasons   String[] @default([])
+  pendingPicCustomReason    String?
+  pendingPicReviewedAt      DateTime?
+  pendingPicReviewedBy      String?
+  pendingPicAutoRevertAt    DateTime?
+  pendingPicFieldDecisions  Json? // Field-level decisions
+
+  // Individual field-level review status for PIC (matching registration pattern)
+  pendingPicFullNameReviewStatus       FieldReviewStatus?
+  pendingPicFullNameReviewReasons      String[] @default([])
+  pendingPicFullNameCustomReason       String?
+
+  pendingPicIdTypeReviewStatus         FieldReviewStatus?
+  pendingPicIdTypeReviewReasons        String[] @default([])
+  pendingPicIdTypeCustomReason         String?
+
+  pendingPicNicNumberReviewStatus      FieldReviewStatus?
+  pendingPicNicNumberReviewReasons     String[] @default([])
+  pendingPicNicNumberCustomReason      String?
+
+  pendingPicPassportNumberReviewStatus FieldReviewStatus?
+  pendingPicPassportNumberReviewReasons String[] @default([])
+  pendingPicPassportNumberCustomReason String?
+
+  pendingPicNicFrontReviewStatus       FieldReviewStatus?
+  pendingPicNicFrontReviewReasons      String[] @default([])
+  pendingPicNicFrontCustomReason       String?
+
+  pendingPicNicBackReviewStatus        FieldReviewStatus?
+  pendingPicNicBackReviewReasons       String[] @default([])
+  pendingPicNicBackCustomReason        String?
+
+  pendingPicPassportReviewStatus       FieldReviewStatus?
+  pendingPicPassportReviewReasons      String[] @default([])
+  pendingPicPassportCustomReason       String?
+
+  // ==================== PENDING SELLER INFO CHANGES (ACCOUNT UPDATE - LOCAL_SELLER) ====================
+  pendingSellerFullName       String?
+  pendingSellerIdType         IdType?
+  pendingSellerNicNumber      String?
+  pendingSellerPassportNumber String?
+  pendingSellerNicFrontUrl    String?
+  pendingSellerNicBackUrl     String?
+  pendingSellerPassportUrl    String?
+  pendingSellerInfoSubmittedAt DateTime?
+  pendingSellerInfoReviewStatus   FieldReviewStatus?
+  pendingSellerInfoReviewReasons  String[] @default([])
+  pendingSellerInfoCustomReason   String?
+  pendingSellerInfoReviewedAt     DateTime?
+  pendingSellerInfoReviewedBy     String?
+  pendingSellerInfoAutoRevertAt   DateTime?
+  pendingSellerInfoFieldDecisions Json? // Field-level decisions
+
+  // Individual field-level review status for seller info (matching registration pattern)
+  pendingSellerFullNameReviewStatus       FieldReviewStatus?
+  pendingSellerFullNameReviewReasons      String[] @default([])
+  pendingSellerFullNameCustomReason       String?
+
+  pendingSellerIdTypeReviewStatus         FieldReviewStatus?
+  pendingSellerIdTypeReviewReasons        String[] @default([])
+  pendingSellerIdTypeCustomReason         String?
+
+  pendingSellerNicNumberReviewStatus      FieldReviewStatus?
+  pendingSellerNicNumberReviewReasons     String[] @default([])
+  pendingSellerNicNumberCustomReason      String?
+
+  pendingSellerPassportNumberReviewStatus FieldReviewStatus?
+  pendingSellerPassportNumberReviewReasons String[] @default([])
+  pendingSellerPassportNumberCustomReason String?
+
+  pendingSellerNicFrontReviewStatus       FieldReviewStatus?
+  pendingSellerNicFrontReviewReasons      String[] @default([])
+  pendingSellerNicFrontCustomReason       String?
+
+  pendingSellerNicBackReviewStatus        FieldReviewStatus?
+  pendingSellerNicBackReviewReasons       String[] @default([])
+  pendingSellerNicBackCustomReason        String?
+
+  pendingSellerPassportReviewStatus       FieldReviewStatus?
+  pendingSellerPassportReviewReasons      String[] @default([])
+  pendingSellerPassportCustomReason       String?
+
+  // ==================== PENDING WHATSAPP CHANGES ====================
+  // For LOCAL_SELLER WhatsApp change (requires mobile + email verification, then new WhatsApp OTP)
+  pendingSellerWhatsapp                String?
+  pendingSellerWhatsappChangeExpiresAt DateTime? // Authorization window after mobile+email verification
+
+  // For COMPANY WhatsApp change (requires mobile + email verification, then new WhatsApp OTP)
+  pendingBusinessWhatsapp                String?
+  pendingBusinessWhatsappChangeExpiresAt DateTime? // Authorization window after mobile+email verification
+
+  // ==================== PENDING BUSINESS TYPE CHANGE (ACCOUNT UPDATE) ====================
+  // Note: Only LOCAL_SELLER can change to COMPANY, not vice versa
+  pendingBusinessType              BusinessType?
+  pendingBusinessTypeSubmittedAt   DateTime?
+  pendingBusinessTypeReviewStatus   FieldReviewStatus?
+  pendingBusinessTypeReviewReasons  String[] @default([])
+  pendingBusinessTypeCustomReason   String?
+  pendingBusinessTypeReviewedAt     DateTime?
+  pendingBusinessTypeReviewedBy     String?
+  pendingBusinessTypeAutoRevertAt   DateTime?
+  pendingBusinessTypeFieldDecisions Json? // Field-level decisions
+
+  // Individual field-level review status for business type (matching registration pattern)
+  pendingBusinessTypeFieldReviewStatus  FieldReviewStatus?
+  pendingBusinessTypeFieldReviewReasons String[] @default([])
+  pendingBusinessTypeFieldCustomReason  String?
+
+  // Business type change authorization & WhatsApp verification
+  // Auth window granted after mobile/email OTP — seller must verify WhatsApp within this window
+  businessTypeChangeAuthExpiresAt    DateTime? // Authorization window after mobile/email OTP step
+  // New business WhatsApp submitted as part of the LOCAL_SELLER → COMPANY upgrade
+  // Stored only at final submission (not mid-flow); applied to businessWhatsappNumber on admin approval
+  pendingBusinessTypeWhatsappNumber  String?
+
+  @@index([partnerId])
+  @@index([storeId])
+  @@index([status])
+  @@index([sellerNicNumber])
+  @@index([sellerPassportNumber])
+  @@index([businessRegistrationNumber])
+  @@map("business_details")
+}
+
+// ============================================
+// BANK DETAILS MODEL (Seller Registration - Step 3)
+// ============================================
+
+model BankDetails {
+  id        String @id @default(cuid())
+  partnerId String @unique // PP-LK-EC-XXXXXXXX
+  storeId   String @unique // PTS-LK-EC-XXXXXXXX
+
+  // Account Information
+  accountHolderName String? // Required, name on bank account
+  accountNumber     String? @unique // Required, unique account number
+
+  // Bank and Branch (Master Data References)
+  bankId   String? // Required, foreign key to Bank
+  bank     Bank?   @relation(fields: [bankId], references: [id], onDelete: Restrict)
+  branchId String? // Required, foreign key to Branch
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
+
+  // Bank Statement Document
+  bankStatementUrl String? // Required, S3 URL to bank statement (max 10MB)
+
+  // ==================== FIELD-LEVEL REVIEW STATUS ====================
+  accountHolderNameReviewStatus  FieldReviewStatus?
+  accountHolderNameReviewReasons String[]
+  accountHolderNameCustomReason  String?
+
+  accountNumberReviewStatus  FieldReviewStatus?
+  accountNumberReviewReasons String[]
+  accountNumberCustomReason  String?
+
+  bankNameReviewStatus  FieldReviewStatus?
+  bankNameReviewReasons String[]
+  bankNameCustomReason  String?
+
+  branchNameReviewStatus  FieldReviewStatus?
+  branchNameReviewReasons String[]
+  branchNameCustomReason  String?
+
+  bankStatementReviewStatus  FieldReviewStatus?
+  bankStatementReviewReasons String[]
+  bankStatementCustomReason  String?
+
+  // Status and Admin Actions
+  status        BankDetailsStatus @default(DISABLED)
+  adminCommands Json? // Legacy: { command: string, reason: string, commandedAt: DateTime, commandedBy: string }
+
+  // Review metadata
+  reviewedBy  String? // Admin ID who reviewed
+  reviewedAt  DateTime? // When reviewed
+  reviewNotes String? // Admin notes
+
+  // Relations
+  sellerId String        @unique
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  submittedAt   DateTime? // When bank details were submitted
+  approvedAt    DateTime? // When admin approved
+  rejectedAt    DateTime? // When admin rejected
+  resubmittedAt DateTime? // When seller resubmitted after rejection
+
+  // ==================== ACCOUNT UPDATE TRACKING (24-HOUR RESTRICTION) ====================
+  bankDetailsLastUpdatedAt  DateTime? // When bank details were last updated (approved)
+  bankDetailsCanUpdateAfter DateTime? // Calculated: lastUpdatedAt + 24 hours
+
+  // ==================== PENDING BANK DETAILS CHANGES (ACCOUNT UPDATE) ====================
+  pendingAccountHolderName    String?
+  pendingAccountNumber        String?
+  pendingBankId               String?
+  pendingBranchId             String?
+  pendingBankStatementUrl     String?
+  pendingBankDetailsSubmittedAt DateTime?
+  pendingBankDetailsReviewStatus   FieldReviewStatus?
+  pendingBankDetailsReviewReasons  String[] @default([])
+  pendingBankDetailsCustomReason   String?
+  pendingBankDetailsReviewedAt     DateTime?
+  pendingBankDetailsReviewedBy     String?
+  pendingBankDetailsAutoRevertAt   DateTime?
+  pendingBankDetailsFieldDecisions Json? // Field-level decisions
+
+  // Individual field-level review status (matching registration pattern)
+  pendingAccountHolderNameReviewStatus  FieldReviewStatus?
+  pendingAccountHolderNameReviewReasons String[] @default([])
+  pendingAccountHolderNameCustomReason  String?
+
+  pendingAccountNumberReviewStatus  FieldReviewStatus?
+  pendingAccountNumberReviewReasons String[] @default([])
+  pendingAccountNumberCustomReason  String?
+
+  pendingBankIdReviewStatus  FieldReviewStatus?
+  pendingBankIdReviewReasons String[] @default([])
+  pendingBankIdCustomReason  String?
+
+  pendingBranchIdReviewStatus  FieldReviewStatus?
+  pendingBranchIdReviewReasons String[] @default([])
+  pendingBranchIdCustomReason  String?
+
+  pendingBankStatementReviewStatus  FieldReviewStatus?
+  pendingBankStatementReviewReasons String[] @default([])
+  pendingBankStatementCustomReason  String?
+
+  @@index([partnerId])
+  @@index([storeId])
+  @@index([status])
+  @@index([bankId])
+  @@index([branchId])
+  @@index([accountNumber])
+  @@map("bank_details")
+}
+
+// Junction table for Store-Category relationship (ensures referential integrity)
+model StoreCategory {
+  id         String @id @default(cuid())
+  storeId    String
+  categoryId String
+
+  // Relations
+  store    Store    @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+
+  @@unique([storeId, categoryId])
+  @@index([storeId])
+  @@index([categoryId])
+  @@map("store_categories")
+}
+
+enum StoreStatus {
+  ACTIVE // Initial state when store is created
+  PENDING // Submitted for review
+  UNDER_REVIEW // Admin has started reviewing
+  APPROVED // Admin approved
+  REJECTED // Admin rejected
+  RESUBMITTED // Seller resubmitted after rejection
+  DISABLED // Store disabled by admin or seller
+}
+
+// Field-level review status
+enum FieldReviewStatus {
+  PENDING // Not yet reviewed
+  APPROVED // Field approved by admin
+  REJECTED // Field rejected by admin
+}
+
+// Overall seller registration status
+enum RegistrationStatus {
+  INCOMPLETE // Seller hasn't submitted all details yet
+  PENDING // All details submitted, waiting for first review
+  UNDER_REVIEW // Admin is currently reviewing
+  REJECTED // Any section rejected
+  RESUBMITTED // Seller resubmitted after rejection
+  APPROVED // All items approved, registration complete
+}
+
+enum BusinessType {
+  LOCAL_SELLER // Individual/Freelancer seller
+  COMPANY // Registered company/business
+}
+
+enum IdType {
+  NIC // National Identity Card
+  PASSPORT // Passport
+}
+
+enum BusinessDetailsStatus {
+  ACTIVE // Currently editable (when store is PENDING)
+  DISABLED // Not yet accessible (initial state)
+  PENDING // Submitted for admin review
+  UNDER_REVIEW // Admin has started reviewing
+  APPROVED // Admin approved
+  REJECTED // Admin rejected
+  RESUBMITTED // Seller resubmitted after rejection
+}
+
+enum BankDetailsStatus {
+  ACTIVE // Currently editable (when business details is PENDING)
+  DISABLED // Not yet accessible (initial state)
+  PENDING // Submitted for admin review
+  UNDER_REVIEW // Admin has started reviewing
+  APPROVED // Admin approved
+  REJECTED // Admin rejected
+  RESUBMITTED // Seller resubmitted after rejection
+}
+
+enum AddressDetailsStatus {
+  ACTIVE // Currently editable (when bank details is PENDING)
+  DISABLED // Not yet accessible (initial state)
+  PENDING // Submitted for admin review
+  APPROVED // Admin approved
+  REJECTED // Admin rejected
+  RESUBMITTED // Seller resubmitted after rejection
+}
+
+enum SellerStatus {
+  ACTIVE
+  SUSPENDED
+  PENDING_DELETION
+  DELETED
+  PENDING_VERIFICATION
+}
+
+enum SellerAuthMethod {
+  PASSWORD
+  GOOGLE
+  FACEBOOK
+}
+
+enum SellerOtpPurpose {
+  SIGNUP
+  LOGIN
+  PASSWORD_RESET
+  PASSWORD_CHANGE
+  EMAIL_CHANGE
+  MOBILE_CHANGE
+  TWO_FACTOR
+  WHATSAPP_VERIFY // For seller/business WhatsApp verification (initial setup)
+  WHATSAPP_CHANGE // For seller/business WhatsApp number change
+  BUSINESS_TYPE_CHANGE // Identity verification gate for LOCAL_SELLER → COMPANY upgrade
+  ACCOUNT_DELETION
+}
+
+enum VerificationType {
+  EMAIL_OTP
+  SMS_OTP
+  PASSWORD
+  BIOMETRIC
+  TWO_FACTOR
+  GOOGLE_AUTH
+  FACEBOOK_AUTH
+}
+
+enum VerificationStatus {
+  SUCCESS
+  FAILED
+  PENDING
+  EXPIRED
+}
+
+// Rejection reasons stored in DB so admins can manage them dynamically
+enum RejectionReasonSection {
+  STORE
+  BUSINESS_DETAILS
+  BANK_DETAILS
+  ADDRESS_DETAILS
+}
+
+enum ProductRejectionReasonSection {
+  VIOLATION
+  TITLE
+  CATEGORY
+  BRAND
+  CONDITION
+  IMAGE
+  VIDEO
+  VARIANTS
+  HIGHLIGHTS
+  SPECIFICATIONS
+  OVERVIEW
+  WHATS_INTHEBOX
+  SIZE_GUIDE
+  PACKAGE
+  WARRANTY
+  PRICE
+  FREE_ITEMS
+  PRICE_TIER
+}
+
+model RejectionReason {
+  id               String                 @id @default(cuid())
+  section          RejectionReasonSection
+  fieldName        String // e.g., 'storeName', 'nicFront', 'sellerNicFront'
+  code             String?
+  label            String
+  isActive         Boolean                @default(true)
+  createdAt        DateTime               @default(now())
+  createdByAdminId String?
+
+  @@unique([section, fieldName, code])
+  @@index([section])
+  @@index([fieldName])
+  @@map("rejection_reasons")
+}
+
+model ProductRejectionReason {
+  id               String                        @id @default(cuid())
+  section          ProductRejectionReasonSection
+  fieldName        String
+  code             String?
+  label            String
+  isActive         Boolean                       @default(true)
+  createdAt        DateTime                      @default(now())
+  createdByAdminId String?
+
+  @@unique([section, fieldName, code])
+  @@index([section])
+  @@index([fieldName])
+  @@map("product_rejection_reasons")
+}
+
+// ============================================
+// MASTER DATA MODELS (Categories, Banks, Countries)
+// ============================================
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String // Category name (e.g., "Electronic Devices")
+  slug        String  @unique // URL-friendly name (e.g., "electronic-devices")
+  description String? // Optional description
+  level       Int // 1, 2, 3, 4 etc.
+  sortOrder   Int     @default(0) // For ordering within same level
+  isActive    Boolean @default(true)
+  iconUrl     String? // Icon/image URL for the category
+
+  // Self-referential relationship for hierarchy
+  parentId String?
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children Category[] @relation("CategoryHierarchy")
+
+  // Relation to stores (many-to-many)
+  storeCategories StoreCategory[]
+
+  // Relation to products
+  productsLevel1 Product[] @relation("ProductCategoryLevel1")
+  productsLevel2 Product[] @relation("ProductCategoryLevel2")
+  productsLevel3 Product[] @relation("ProductCategoryLevel3")
+
+  // Relation to specifications (for Level 3 categories)
+  specifications CategorySpecification[]
+
+  // Commission rate (L3 categories only)
+  commissionRate CommissionRate?
+
+  // Return condition code (L3 categories only) — drives return policy tag/text on product view
+  returnConditionCode ReturnConditionCode?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+  @@index([level])
+  @@index([slug])
+  @@map("categories")
+}
+
+// Return condition codes (see docs "Portal Complete Commission Structure" / no-returnables doc).
+// Tag is derived: C6/C7/C8 → Tag A (non-returnable category); C1-C5 → Tag B (14-day return).
+enum ReturnConditionCode {
+  C1 // standard returnable — unused, original packaging, all parts
+  C2 // fashion — unworn, unwashed, tags attached
+  C3 // sealed health/beauty/hygiene — seal must be intact
+  C4 // electronics/appliances/toys — defective/damaged/wrong/incomplete only
+  C5 // furniture/large appliances — damaged-at-delivery only
+  C6 // food/perishable — non-returnable (Customer Care for expired)
+  C7 // digital goods/gift cards — non-returnable, no exceptions
+  C8 // hygiene-restricted — wrong-item exception only, unworn & sealed
+}
+
+// ============================================
+// CATEGORY SPECIFICATIONS MODEL
+// ============================================
+
+model CategorySpecification {
+  id         String   @id @default(cuid())
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  name      String   // Specification name (e.g., "Brand", "RAM", "Screen Size")
+  values    String[] // Suggested values (e.g., ["Apple", "Samsung", "Huawei"])
+  sortOrder Int      @default(0)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([categoryId, name])
+  @@index([categoryId])
+  @@map("category_specifications")
+}
+
+model Bank {
+  id        String  @id @default(cuid())
+  bankCode  String  @unique // e.g., "7010" for Bank of Ceylon
+  name      String // e.g., "Bank of Ceylon"
+  shortName String? // e.g., "BOC"
+  swiftCode String? // SWIFT/BIC code
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+  logoUrl   String? // Bank logo URL
+
+  // Relations
+  branches    Branch[]
+  bankDetails BankDetails[] // Bank details using this bank
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([bankCode])
+  @@index([name])
+  @@map("banks")
+}
+
+model Branch {
+  id         String  @id @default(cuid())
+  branchCode String // e.g., "1" for Head Office
+  name       String // e.g., "Head Office", "Colombo Fort"
+  isActive   Boolean @default(true)
+  sortOrder  Int     @default(0)
+
+  // Address fields (optional for future use)
+  address     String?
+  city        String?
+  district    String?
+  province    String?
+  postalCode  String?
+  phoneNumber String?
+
+  // Relations
+  bankId      String
+  bank        Bank          @relation(fields: [bankId], references: [id], onDelete: Cascade)
+  bankDetails BankDetails[] // Bank details using this branch
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Unique constraint: branch code must be unique within a bank
+  @@unique([bankId, branchCode])
+  @@index([bankId])
+  @@index([branchCode])
+  @@index([name])
+  @@map("branches")
+}
+
+model Brand {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  logoUrl   String?
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  products Product[] @relation("ProductBrand")
+
+  @@map("brands")
+}
+
+// ============================================
+// LOCATION MODELS (Countries, Provinces, Districts, Cities)
+// ============================================
+
+model Country {
+  id             String  @id @default(cuid())
+  code           String  @unique // ISO 3166-1 alpha-2 (e.g., "LK")
+  iso3           String? @unique // ISO 3166-1 alpha-3 (e.g., "LKA")
+  numericCode    String? // ISO 3166-1 numeric (e.g., "144")
+  name           String // e.g., "Sri Lanka"
+  officialName   String? // e.g., "Democratic Socialist Republic of Sri Lanka"
+  capital        String? // e.g., "Sri Jayawardenepura Kotte"
+  currency       String? // e.g., "LKR"
+  currencyName   String? // e.g., "Sri Lankan Rupee"
+  currencySymbol String? // e.g., "Rs"
+  phoneCode      String? // e.g., "+94"
+  region         String? // e.g., "Asia"
+  subregion      String? // e.g., "Southern Asia"
+  flagEmoji      String? // e.g., "🇱🇰"
+  flagUrl        String? // URL to flag image
+  isActive       Boolean @default(true)
+  sortOrder      Int     @default(0)
+
+  // Relations
+  provinces Province[]
+  users     User[] // Users who have this as nationality
+
+  // Seller Address Relations
+  businessAddresses  SellerAddressDetails[] @relation("BusinessCountry")
+  warehouseAddresses SellerAddressDetails[] @relation("WarehouseCountry")
+  returnAddresses    SellerAddressDetails[] @relation("ReturnCountry")
+
+  // Product Import Relations
+  importedProducts Product[] @relation("ImportCountry")
+
+  // Buyer Address Relations
+  userAddresses UserAddress[] @relation("UserAddressCountry")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([code])
+  @@index([name])
+  @@map("countries")
+}
+
+model Province {
+  id        String  @id @default(cuid())
+  code      String // Province code (e.g., "WP" for Western Province)
+  name      String // e.g., "Western"
+  nameLocal String? // Local language name (e.g., "බස්නාහිර" in Sinhala)
+  nameTamil String? // Tamil name (e.g., "மேல் மாகாணம்")
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  // Relations
+  countryId String
+  country   Country    @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  districts District[]
+
+  // Seller Address Relations
+  businessAddresses  SellerAddressDetails[] @relation("BusinessProvince")
+  warehouseAddresses SellerAddressDetails[] @relation("WarehouseProvince")
+  returnAddresses    SellerAddressDetails[] @relation("ReturnProvince")
+
+  // Buyer Address Relations
+  userAddresses UserAddress[] @relation("UserAddressProvince")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Unique constraint: province code must be unique within a country
+  @@unique([countryId, code])
+  @@index([countryId])
+  @@index([code])
+  @@index([name])
+  @@map("provinces")
+}
+
+model District {
+  id        String  @id @default(cuid())
+  code      String // District code (e.g., "CMB" for Colombo)
+  name      String // e.g., "Colombo"
+  nameLocal String? // Local language name
+  nameTamil String? // Tamil name
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  koombiyoId Int? // Koombiyo district_id from their API
+
+  // Relations
+  provinceId String
+  province   Province @relation(fields: [provinceId], references: [id], onDelete: Cascade)
+  cities     City[]
+
+  // Seller Address Relations
+  businessAddresses  SellerAddressDetails[] @relation("BusinessDistrict")
+  warehouseAddresses SellerAddressDetails[] @relation("WarehouseDistrict")
+  returnAddresses    SellerAddressDetails[] @relation("ReturnDistrict")
+
+  // Buyer Address Relations
+  userAddresses UserAddress[] @relation("UserAddressDistrict")
+
+  // Pickup Point Relations
+  koombiyoPickupPoints KoombiyoPickupPoint[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Unique constraint: district code must be unique within a province
+  @@unique([provinceId, code])
+  @@index([provinceId])
+  @@index([code])
+  @@index([name])
+  @@map("districts")
+}
+
+model City {
+  id         String  @id @default(cuid())
+  code       String? // Optional city/postal code
+  name       String // e.g., "Colombo 01 - Fort"
+  koombiyoId Int? // Koombiyo city_id from their API
+  nameLocal  String? // Local language name
+  nameTamil  String? // Tamil name
+  postalCode String? // Postal/ZIP code
+  latitude   Float? // GPS coordinates
+  longitude  Float? // GPS coordinates
+  isActive   Boolean @default(true)
+  sortOrder  Int     @default(0)
+
+  // Relations
+  districtId String
+  district   District @relation(fields: [districtId], references: [id], onDelete: Cascade)
+
+  // Seller Address Relations
+  businessAddresses  SellerAddressDetails[] @relation("BusinessCity")
+  warehouseAddresses SellerAddressDetails[] @relation("WarehouseCity")
+  returnAddresses    SellerAddressDetails[] @relation("ReturnCity")
+
+  // Buyer Address Relations
+  userAddresses UserAddress[] @relation("UserAddressCity")
+
+  // Pickup Point Relations
+  koombiyoPickupPoints KoombiyoPickupPoint[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([districtId, name]) // Prevent duplicate cities in same district
+  @@index([districtId])
+  @@index([name])
+  @@index([postalCode])
+  @@map("cities")
+}
+
+// SELLER ADDRESS DETAILS MODEL (Seller Registration - Step 4)
+// ============================================
+
+model SellerAddressDetails {
+  id        String @id @default(cuid())
+  partnerId String @unique // PP-LK-EC-XXXXXXXX
+  storeId   String @unique // PTS-LK-EC-XXXXXXXX
+
+  // Business Address (Always Required)
+  businessContactName   String?
+  businessContactNumber String?
+  businessAddressLine1  String?
+  businessAddressLine2  String?
+  businessLatitude      Decimal? @db.Decimal(10, 7) // Map pinpoint: 5.9-7.7
+  businessLongitude     Decimal? @db.Decimal(10, 7) // Map pinpoint: 79.7-81.9
+  businessCountryId     String?
+  businessCountry       Country?  @relation("BusinessCountry", fields: [businessCountryId], references: [id], onDelete: Restrict)
+  businessProvinceId    String?
+  businessProvince      Province? @relation("BusinessProvince", fields: [businessProvinceId], references: [id], onDelete: Restrict)
+  businessDistrictId    String?
+  businessDistrict      District? @relation("BusinessDistrict", fields: [businessDistrictId], references: [id], onDelete: Restrict)
+  businessCityId        String?
+  businessCity          City?     @relation("BusinessCity", fields: [businessCityId], references: [id], onDelete: Restrict)
+
+  // Warehouse Address
+  isWarehouseSameAsBusiness Boolean   @default(false)
+  warehouseContactName      String?
+  warehouseContactNumber    String?
+  warehouseAddressLine1     String?
+  warehouseAddressLine2     String?
+  warehouseLatitude         Decimal? @db.Decimal(10, 7)
+  warehouseLongitude        Decimal? @db.Decimal(10, 7)
+  warehouseCountryId        String?
+  warehouseCountry          Country?  @relation("WarehouseCountry", fields: [warehouseCountryId], references: [id], onDelete: Restrict)
+  warehouseProvinceId       String?
+  warehouseProvince         Province? @relation("WarehouseProvince", fields: [warehouseProvinceId], references: [id], onDelete: Restrict)
+  warehouseDistrictId       String?
+  warehouseDistrict         District? @relation("WarehouseDistrict", fields: [warehouseDistrictId], references: [id], onDelete: Restrict)
+  warehouseCityId           String?
+  warehouseCity             City?     @relation("WarehouseCity", fields: [warehouseCityId], references: [id], onDelete: Restrict)
+
+  // Return Address
+  isReturnSameAsBusiness Boolean   @default(false)
+  returnContactName      String?
+  returnContactNumber    String?
+  returnAddressLine1     String?
+  returnAddressLine2     String?
+  returnLatitude         Decimal? @db.Decimal(10, 7) // Map pinpoint: 5.9-7.7
+  returnLongitude        Decimal? @db.Decimal(10, 7) // Map pinpoint: 79.7-81.9
+  returnCountryId        String?
+  returnCountry          Country?  @relation("ReturnCountry", fields: [returnCountryId], references: [id], onDelete: Restrict)
+  returnProvinceId       String?
+  returnProvince         Province? @relation("ReturnProvince", fields: [returnProvinceId], references: [id], onDelete: Restrict)
+  returnDistrictId       String?
+  returnDistrict         District? @relation("ReturnDistrict", fields: [returnDistrictId], references: [id], onDelete: Restrict)
+  returnCityId           String?
+  returnCity             City?     @relation("ReturnCity", fields: [returnCityId], references: [id], onDelete: Restrict)
+
+  // Status and Admin Actions
+  status              AddressDetailsStatus @default(DISABLED)
+  adminCommands       Json? // { command: string, reason: string, commandedAt: DateTime, commandedBy: string }
+
+  // Admin Review Status (for initial registration review)
+  addressReviewStatus   FieldReviewStatus? // APPROVED/REJECTED
+  addressRejectReasonId String?            // FK to rejection reason
+  addressCustomReason   String?            // Admin's custom explanation
+
+  // Pending Changes (for post-registration account updates — same pattern as store/bank/business)
+  pendingBusinessContactName   String?
+  pendingBusinessContactNumber String?
+  pendingBusinessAddressLine1  String?
+  pendingBusinessAddressLine2  String?
+  pendingBusinessLatitude      Decimal? @db.Decimal(10, 7)
+  pendingBusinessLongitude     Decimal? @db.Decimal(10, 7)
+  pendingBusinessCountryId     String?
+  pendingBusinessProvinceId    String?
+  pendingBusinessDistrictId    String?
+  pendingBusinessCityId        String?
+
+  pendingIsWarehouseSameAsBusiness Boolean?
+  pendingWarehouseContactName      String?
+  pendingWarehouseContactNumber    String?
+  pendingWarehouseAddressLine1     String?
+  pendingWarehouseAddressLine2     String?
+  pendingWarehouseLatitude         Decimal? @db.Decimal(10, 7)
+  pendingWarehouseLongitude        Decimal? @db.Decimal(10, 7)
+  pendingWarehouseCountryId        String?
+  pendingWarehouseProvinceId       String?
+  pendingWarehouseDistrictId       String?
+  pendingWarehouseCityId           String?
+
+  pendingIsReturnSameAsBusiness Boolean?
+  pendingReturnContactName      String?
+  pendingReturnContactNumber    String?
+  pendingReturnAddressLine1     String?
+  pendingReturnAddressLine2     String?
+  pendingReturnLatitude         Decimal? @db.Decimal(10, 7)
+  pendingReturnLongitude        Decimal? @db.Decimal(10, 7)
+  pendingReturnCountryId        String?
+  pendingReturnProvinceId       String?
+  pendingReturnDistrictId       String?
+  pendingReturnCityId           String?
+
+  // Pending change review status
+  pendingAddressReviewStatus   FieldReviewStatus? // PENDING/APPROVED/REJECTED
+  pendingAddressRejectReasonId String?
+  pendingAddressCustomReason   String?
+  pendingAddressSubmittedAt    DateTime?
+  pendingAddressReviewedAt     DateTime?
+  pendingAddressReviewedBy     String?
+  pendingAddressAutoRevertAt   DateTime? // Auto-revert at 48h after rejection
+
+  // Relations
+  sellerId String        @unique
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // Timestamps
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  submittedAt   DateTime? // When address details were first submitted
+  approvedAt    DateTime? // When admin approved
+  rejectedAt    DateTime? // When admin rejected
+  resubmittedAt DateTime? // When seller resubmitted after rejection
+
+  @@index([partnerId])
+  @@index([storeId])
+  @@index([status])
+  @@index([businessCountryId])
+  @@index([businessProvinceId])
+  @@index([businessDistrictId])
+  @@index([businessCityId])
+  @@map("seller_address_details")
+}
+
+// ============================================
+// MEDIA CENTER MODELS (Seller Media Management)
+// ============================================
+
+model MediaFolder {
+  id          String  @id @default(cuid())
+  folderId    String  @unique // MF-LK-EC-XXXXXXXX format
+  name        String // Folder name (max 50 chars)
+  description String? // Optional folder description
+
+  // Hierarchy support
+  parentId String?
+  parent   MediaFolder?  @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children MediaFolder[] @relation("FolderHierarchy")
+
+  // Ownership and permissions
+  sellerId String
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  // Folder settings
+  isPublic  Boolean @default(false) // If true, files in this folder can be used in products
+  sortOrder Int     @default(0)
+
+  // Relations
+  files MediaFile[]
+
+  // Timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([sellerId, name, parentId]) // Prevent duplicate folder names in same parent
+  @@index([sellerId])
+  @@index([parentId])
+  @@index([isPublic])
+  @@map("media_folders")
+}
+
+model MediaFile {
+  id           String        @id @default(cuid())
+  fileId       String        @unique // MFL-LK-EC-XXXXXXXX format
+  originalName String // Original filename
+  fileName     String // Generated filename on S3
+  fileSize     Int // File size in bytes
+  mimeType     String // MIME type (image/jpeg, video/mp4, etc.)
+  fileType     MediaFileType // IMAGE, VIDEO
+
+  // S3 storage details
+  s3Key    String // S3 object key
+  s3Url    String // Full S3 URL
+  s3Region String @default("ap-southeast-1")
+  s3Bucket String @default("portal-lk-bucket")
+
+  // File metadata
+  width    Int? // Image/video width in pixels
+  height   Int? // Image/video height in pixels
+  duration Int? // Video duration in seconds
+
+  // Ownership and organization
+  sellerId String
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  folderId String?
+  folder   MediaFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+
+  // Visibility and usage
+  isPublic         Boolean @default(false) // If true, can be used in products
+  isUsedInProducts Boolean @default(false) // Track if file is being used
+  usageCount       Int     @default(0) // How many times used in products
+
+  // File processing status
+  processingStatus FileProcessingStatus @default(PENDING)
+  processingError  String? // Error message if processing failed
+
+  // Thumbnails (for images and videos)
+  thumbnailUrl   String? // Thumbnail S3 URL
+  thumbnailS3Key String? // Thumbnail S3 key
+
+  // Tags and search
+  tags    String[] // Array of tags for search
+  altText String? // Alt text for accessibility
+
+  // Relations
+  productImages                 ProductImage[]       // When used in products
+  productVideos                 Product[]                     @relation("ProductVideo") // Products using this as video
+  productSizeGuides             Product[]                     @relation("ProductSizeGuide") // Products using this as size guide
+  variantOptionImages           VariantOptionImage[]          @relation("VariantOptionImages") // When used in variant options
+  variantOptionVideos           VariantOption[]               @relation("VariantOptionVideo")  // When used as variant option video
+  wholesaleVariantOptionImages  WholesaleVariantOptionImage[] @relation("WholesaleVariantOptionImages") // When used in wholesale variant option images
+  wholesaleVariantOptionVideos  WholesaleVariantOption[]      @relation("WholesaleVariantOptionVideo")  // When used as wholesale variant option video
+
+  // Timestamps
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  lastAccessedAt DateTime? // Track when file was last accessed
+
+  @@index([sellerId])
+  @@index([folderId])
+  @@index([fileType])
+  @@index([isPublic])
+  @@index([isUsedInProducts])
+  @@index([processingStatus])
+  @@index([createdAt])
+  @@map("media_files")
+}
+
+// Product Images - Links products to media files
+model ProductImage {
+  id          String    @id @default(cuid())
+  productId   String
+  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaFileId String
+  mediaFile   MediaFile @relation(fields: [mediaFileId], references: [id], onDelete: Cascade)
+  sortOrder   Int       @default(0)
+  isPrimary   Boolean   @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@unique([productId, mediaFileId])
+  @@index([productId])
+  @@index([mediaFileId])
+  @@map("product_images")
+}
+
+enum MediaFileType {
+  IMAGE // JPEG, PNG, WEBP, GIF
+  VIDEO // MP4, MOV, AVI, WEBM
+}
+
+enum FileProcessingStatus {
+  PENDING // File uploaded, processing not started
+  PROCESSING // Currently being processed (thumbnails, etc.)
+  COMPLETED // Processing completed successfully
+  FAILED // Processing failed
+}
+
+// ============================================
+// PRODUCT MODELS (Multi-vendor Product Listing)
+// ============================================
+
+// Unified Product Table - Base model for all product types
+model Product {
+  id          String      @id @default(cuid())
+  productId   String?     @unique // PR0000000001 format (null for drafts, generated on publish)
+  productType ProductType // SINGLE, VARIABLE, WHOLESALE_SINGLE, WHOLESALE_VARIABLE
+
+  // Basic Information
+  title      String // Product title (10-200 chars)
+  titleLower String? // Lowercase for search
+  slug       String? // URL-friendly slug
+
+  // Category hierarchy (Level 1, 2, 3)
+  categoryLevel1Id String? // Electronics
+  categoryLevel2Id String? // Mobile Phones
+  categoryLevel3Id String // Smartphones (leaf node - required)
+  categoryLevel1   Category? @relation("ProductCategoryLevel1", fields: [categoryLevel1Id], references: [id], onDelete: Restrict)
+  categoryLevel2   Category? @relation("ProductCategoryLevel2", fields: [categoryLevel2Id], references: [id], onDelete: Restrict)
+  categoryLevel3   Category  @relation("ProductCategoryLevel3", fields: [categoryLevel3Id], references: [id], onDelete: Restrict)
+
+  // Brand (can be pending approval)
+  brandId          String?
+  brand            Brand?  @relation("ProductBrand", fields: [brandId], references: [id], onDelete: Restrict)
+  brandName        String? // Store brand name if brandId is pending
+  isBrandPending   Boolean @default(false) // True if brand is awaiting approval
+  pendingBrandName String? // Submitted brand name pending approval
+
+  // Item Condition
+  condition ConditionType // NEW, USED, REFURBISHED
+
+  // Media - Video
+  videoUrl    String?    // YouTube URL (only when videoType=YOUTUBE)
+  videoType   VideoType? // YOUTUBE, UPLOAD
+  videoFileId String?    // MediaFile ID for uploaded videos (only when videoType=UPLOAD)
+  videoFile   MediaFile? @relation("ProductVideo", fields: [videoFileId], references: [id], onDelete: SetNull)
+
+  // Media - Size Guide
+  hasSizeGuide     Boolean    @default(false) // If true, sizeGuideImageId is required
+  sizeGuideImageId String? // MediaFile ID for size guide image
+  sizeGuideImage   MediaFile? @relation("ProductSizeGuide", fields: [sizeGuideImageId], references: [id], onDelete: SetNull)
+
+  // Product Details
+  highlights     String[] // 1-10 highlights, each 10-100 chars
+  specifications Json? // { "Screen Size": "6.7 inches", "RAM": "8GB" }
+  overview       String // Rich text (markdown/quill format), min 50 chars, max 10000
+  whatInBox      Json? // [{ name: "Smartphone", quantity: 1 }]
+  freeItems      Json? // [{ name: "Case", quantity: 1 }]
+
+  // Import Information
+  isImported            Boolean  @default(false)
+  importCountryId       String?
+  importCountry         Country? @relation("ImportCountry", fields: [importCountryId], references: [id], onDelete: Restrict)
+  estimatedShippingDays Int? // 1-30 days
+
+  // Warranty Information
+  warrantyType   WarrantyType // NO_WARRANTY, SELLER_WARRANTY, MANUFACTURER_WARRANTY
+  warrantyPeriod Int? // Warranty duration (number)
+  warrantyUnit   WarrantyUnit? // MONTHS, YEARS
+  warrantyPolicy String? // Rich text warranty policy (markdown/quill format)
+
+  // Product Status
+  status       ProductStatus @default(DRAFT)
+  availability Boolean       @default(true) // Can be purchased or not
+  viewCount    Int           @default(0)    // Deduplicated views (1 per user/device per 24 h)
+
+  // Admin Review
+  reviewedBy            String? // Admin ID who reviewed
+  reviewedAt            DateTime?
+  reviewNotes           String?
+  rejectionReasons      String[] // Array of rejection reason codes
+  rejectionCustomReason String?
+  claimedBy             String?   // Admin ID who claimed this product for review
+  claimedAt             DateTime? // When claimed for review
+  fieldDecisions        Json?     // Admin's field-level review decisions (latest review)
+
+  // SEO and Search
+  metaTitle       String?
+  metaDescription String?
+  searchKeywords  String[] // For search optimization
+
+  // Ownership
+  sellerId String
+  seller   SellerAccount @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  storeId  String
+
+  // Relations based on product type
+  singleProduct            SingleProduct? // One-to-one for SINGLE type
+  variableProduct          VariableProduct? // One-to-one for VARIABLE type
+  wholesaleSingleProduct   WholesaleSingleProduct? // One-to-one for WHOLESALE_SINGLE type
+  wholesaleVariableProduct WholesaleVariableProduct? // One-to-one for WHOLESALE_VARIABLE type
+
+  // Product Images relation
+  images ProductImage[] // Product images (1-8 images)
+
+  // Version History
+  versions ProductVersion[]
+
+  // View tracking
+  userViews  UserProductView[]
+  guestViews ProductViewSession[]
+
+  // Cart
+  cartItems CartItem[]
+
+  // Wishlist
+  wishlistItems WishlistItem[]
+
+  // Offer audit trail
+  offerAuditLogs OfferAuditLog[]
+
+  // Q&A + Ratings & Reviews (buyer engagement)
+  productQuestions ProductQuestion[] // Buyer questions asked about this product
+  productAnswers   ProductAnswer[]   // Seller answers for this product's questions
+  productReviews   ProductReview[]   // Buyer ratings & reviews on this product
+
+  // Timestamps
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  publishedAt  DateTime? // When product was published
+  submittedAt  DateTime? // When submitted for review
+  approvedAt   DateTime? // When approved by admin
+  rejectedAt   DateTime? // When rejected by admin
+  lastEditedAt DateTime? // When seller last edited
+
+  @@index([sellerId])
+  @@index([storeId])
+  @@index([productType])
+  @@index([status])
+  @@index([categoryLevel3Id])
+  @@index([brandId])
+  @@index([availability])
+  @@index([createdAt])
+  @@index([titleLower])
+  @@index([viewCount])
+  @@map("products")
+}
+
+// Single Product - Specific fields for single product type
+model SingleProduct {
+  id        String  @id @default(cuid())
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // Pricing
+  price          Decimal   @db.Decimal(10, 2) // Regular price
+  hasOfferPrice  Boolean   @default(false) // If true, offerPrice fields are required
+  offerPrice     Decimal?  @db.Decimal(10, 2) // Optional offer price
+  offerValidFrom DateTime?
+  offerValidTo   DateTime?
+
+  // Stock Management
+  stock             Int  // Available stock (minimum 1)
+  lowStockThreshold Int  @default(5) // Alert threshold
+  hasPurchaseLimit  Boolean @default(false) // If true, purchaseLimit is required
+  purchaseLimit     Int? // Max units per order (optional)
+
+  // Logistics
+  hasSellerSku  Boolean @default(false) // If true, sellerSku is required
+  sellerSku     String? // Seller's SKU (max 50 chars)
+  packageWeight Decimal @db.Decimal(10, 3) // Weight in kg
+  packageLength Decimal @db.Decimal(10, 2) // Length in cm
+  packageWidth  Decimal @db.Decimal(10, 2) // Width in cm
+  packageHeight Decimal @db.Decimal(10, 2) // Height in cm
+
+  // Computed fields
+  volumetricWeight   Decimal? @db.Decimal(10, 3) // (L × W × H) / 5000
+  discountPercentage Int? // Calculated discount %
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@map("single_products")
+}
+
+// Variable Product - Multi-variant products
+model VariableProduct {
+  id        String  @id @default(cuid())
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // Variant Title Settings
+  changeTitleWithVariant Boolean @default(false) // Append variant options to base title
+
+  // Default values for bulk edit (applied to all variants)
+  defaultPrice          Decimal?  @db.Decimal(10, 2) // Default price for all variants
+  defaultOfferPrice     Decimal?  @db.Decimal(10, 2) // Default offer price
+  defaultOfferValidFrom DateTime?
+  defaultOfferValidTo   DateTime?
+  defaultStock          Int       @default(0) // Default stock for all variants
+  defaultPurchaseLimit  Int? // Default max units per order
+  defaultSellerSku      String?   @db.VarChar(50) // Default seller SKU (optional base)
+
+  // Default package dimensions (for bulk edit)
+  defaultPackageWeight Decimal? @db.Decimal(10, 3) // Weight in kg
+  defaultPackageLength Decimal? @db.Decimal(10, 2) // Length in cm
+  defaultPackageWidth  Decimal? @db.Decimal(10, 2) // Width in cm
+  defaultPackageHeight Decimal? @db.Decimal(10, 2) // Height in cm
+
+  // Which variant level has images (only one level can have images)
+  imageBearingLevelId String? // References VariantLevel.id
+
+  // Relations
+  variantLevels VariantLevel[] // 1-3 levels
+  variants      ProductVariant[] // All variant combinations
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@map("variable_products")
+}
+
+// Variant Level - Dimension of variation (Color, Size, Material)
+model VariantLevel {
+  id                String          @id @default(cuid())
+  variableProductId String
+  variableProduct   VariableProduct @relation(fields: [variableProductId], references: [id], onDelete: Cascade)
+
+  name      String // Level name (e.g., "Color", "Size", "Material") - max 20 chars
+  sortOrder Int // Order of levels (1, 2, or 3)
+
+  // Whether this level has images attached to options
+  hasImages Boolean @default(false)
+
+  // Relations
+  options VariantOption[] // Options within this level
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([variableProductId, sortOrder])
+  @@index([variableProductId])
+  @@map("variant_levels")
+}
+
+// Variant Option - Individual option within a level (Red, Blue, Small, Large)
+model VariantOption {
+  id             String       @id @default(cuid())
+  variantLevelId String
+  variantLevel   VariantLevel @relation(fields: [variantLevelId], references: [id], onDelete: Cascade)
+
+  name      String // Option name (e.g., "Red", "Large") - max 20 chars
+  sortOrder Int // Order within level
+
+  // Images for this option (only if level has hasImages=true)
+  images VariantOptionImage[]
+
+  // Video for this option (optional, same pattern as Product model)
+  videoType   VideoType? // YOUTUBE or UPLOAD
+  videoUrl    String?    // YouTube URL (when videoType=YOUTUBE)
+  videoFileId String?    // MediaFile ID for uploaded video (when videoType=UPLOAD)
+  videoFile   MediaFile? @relation("VariantOptionVideo", fields: [videoFileId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations to variants (for lookup)
+  variantsAsLevel1 ProductVariant[] @relation("VariantLevel1Option")
+  variantsAsLevel2 ProductVariant[] @relation("VariantLevel2Option")
+  variantsAsLevel3 ProductVariant[] @relation("VariantLevel3Option")
+
+  @@unique([variantLevelId, name])
+  @@index([variantLevelId])
+  @@index([videoFileId])
+  @@map("variant_options")
+}
+
+// Variant Option Image - Images associated with a variant option
+model VariantOptionImage {
+  id              String        @id @default(cuid())
+  variantOptionId String
+  variantOption   VariantOption @relation(fields: [variantOptionId], references: [id], onDelete: Cascade)
+  mediaFileId     String
+  mediaFile       MediaFile     @relation("VariantOptionImages", fields: [mediaFileId], references: [id], onDelete: Cascade)
+  sortOrder       Int           @default(0)
+  isPrimary       Boolean       @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@unique([variantOptionId, mediaFileId])
+  @@index([variantOptionId])
+  @@index([mediaFileId])
+  @@map("variant_option_images")
+}
+
+// Product Variant - Individual variant combination (Red-Small, Red-Large, Blue-Small, etc.)
+model ProductVariant {
+  id                String          @id @default(cuid())
+  variableProductId String
+  variableProduct   VariableProduct @relation(fields: [variableProductId], references: [id], onDelete: Cascade)
+
+  // Variant combination (references to options at each level)
+  level1OptionId String?
+  level1Option   VariantOption? @relation("VariantLevel1Option", fields: [level1OptionId], references: [id], onDelete: Cascade)
+  level2OptionId String?
+  level2Option   VariantOption? @relation("VariantLevel2Option", fields: [level2OptionId], references: [id], onDelete: Cascade)
+  level3OptionId String?
+  level3Option   VariantOption? @relation("VariantLevel3Option", fields: [level3OptionId], references: [id], onDelete: Cascade)
+
+  // Variant identification
+  variantName String // Combined name (e.g., "Red - Small - Cotton")
+  variantSlug String? // URL-friendly variant identifier
+
+  // Custom title (only if changeTitleWithVariant=true)
+  customTitle String? // e.g., "Nike Air Max - Red - Size 10"
+
+  // Pricing (required for each variant)
+  price          Decimal   @db.Decimal(10, 2)
+  offerPrice     Decimal?  @db.Decimal(10, 2)
+  offerValidFrom DateTime?
+  offerValidTo   DateTime?
+
+  // Stock Management
+  stock             Int // Available stock
+  lowStockThreshold Int  @default(5)
+  purchaseLimit     Int? // Max units per order
+
+  // Logistics
+  sellerSku     String? // Seller's SKU for this variant
+  packageWeight Decimal @db.Decimal(10, 3) // Weight in kg
+  packageLength Decimal @db.Decimal(10, 2) // Length in cm
+  packageWidth  Decimal @db.Decimal(10, 2) // Width in cm
+  packageHeight Decimal @db.Decimal(10, 2) // Height in cm
+
+  // Computed fields
+  volumetricWeight   Decimal? @db.Decimal(10, 3) // (L × W × H) / 5000
+  discountPercentage Int? // Calculated discount %
+
+  // Variant-specific overrides (null = use common info from Product)
+  customHighlights     String[] // Override product highlights
+  customSpecifications Json? // Override product specifications
+  customOverview       String? // Override product overview
+  customWhatInBox      Json? // Override what's in the box
+  customFreeItems      Json? // Override free items
+  customWarrantyType   WarrantyType? // Override warranty type
+  customWarrantyPeriod Int? // Override warranty period
+  customWarrantyUnit   WarrantyUnit? // Override warranty unit
+  customWarrantyPolicy String? // Override warranty policy
+
+  // Whether this variant has custom overrides
+  hasCustomInfo Boolean @default(false)
+
+  // Availability
+  isEnabled Boolean              @default(true) // Seller can disable specific variants
+  status    ProductVariantStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([variableProductId, level1OptionId, level2OptionId, level3OptionId])
+  @@index([variableProductId])
+  @@index([level1OptionId])
+  @@index([level2OptionId])
+  @@index([level3OptionId])
+  @@index([sellerSku])
+  @@index([status])
+  @@map("product_variants")
+}
+
+// Variant Status Enum
+enum ProductVariantStatus {
+  ACTIVE // Available for purchase
+  OUT_OF_STOCK // Stock depleted
+  DISABLED // Seller disabled
+  PENDING // Incomplete configuration
+}
+
+// Wholesale Single Product - Bulk pricing for single products
+model WholesaleSingleProduct {
+  id        String  @id @default(cuid())
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // Wholesale Pricing
+  discountType         WholesaleDiscountType
+  priceTiers           Json    // Array of tier objects; structure depends on discountType
+  minimumOrderQuantity Int     @default(1) // Auto-derived from first tier (in units)
+
+  // Stock Management
+  stock             Int
+  lowStockThreshold Int     @default(5)
+
+  // Logistics
+  hasSellerSku     Boolean  @default(false)
+  sellerSku        String?
+  packageWeight    Decimal  @db.Decimal(10, 3) // kg
+  packageLength    Decimal  @db.Decimal(10, 2) // cm
+  packageWidth     Decimal  @db.Decimal(10, 2) // cm
+  packageHeight    Decimal  @db.Decimal(10, 2) // cm
+  volumetricWeight Decimal? @db.Decimal(10, 3) // (L × W × H) / 5000
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@map("wholesale_single_products")
+}
+
+enum WholesaleDiscountType {
+  FIXED_PRICE              // Tier: minQuantity, unitPrice
+  DISCOUNT_AMOUNT          // Tier: minQuantity, unitPrice, discountAmount, finalUnitPrice
+  DISCOUNT_PERCENTAGE      // Tier: minQuantity, unitPrice, discountPercentage, finalUnitPrice
+  CARTON_FIXED_PRICE       // Tier: minCartons, cartonPrice, unitsPerCarton, unitPrice
+  CARTON_DISCOUNT_AMOUNT   // Tier: minCartons, cartonPrice, unitsPerCarton, discountAmount, unitPrice, finalCartonPrice
+  CARTON_DISCOUNT_PERCENTAGE // Tier: minCartons, cartonPrice, unitsPerCarton, discountPercentage, unitPrice, finalCartonPrice
+}
+
+// Wholesale Variable Product - Variable product with product-level tiered pricing
+model WholesaleVariableProduct {
+  id        String  @id @default(cuid())
+  productId String  @unique
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // Wholesale Pricing — product-level, applies to ALL variants
+  discountType         WholesaleDiscountType
+  priceTiers           Json    // Single set of tiers shared by all variants
+  minimumOrderQuantity Int     @default(1) // Auto-derived from first tier
+
+  // Variant configuration
+  imageBearingLevelId String? // The one level that can have per-option images
+
+  // Default values for "Apply To All Variants" at creation time
+  defaultStock         Int?
+  defaultHasSellerSku  Boolean  @default(false)
+  defaultSellerSku     String?
+  defaultPackageWeight Decimal? @db.Decimal(10, 3)
+  defaultPackageLength Decimal? @db.Decimal(10, 2)
+  defaultPackageWidth  Decimal? @db.Decimal(10, 2)
+  defaultPackageHeight Decimal? @db.Decimal(10, 2)
+
+  variantLevels WholesaleVariantLevel[]
+  variants      WholesaleProductVariant[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId])
+  @@map("wholesale_variable_products")
+}
+
+// Wholesale Variant Level - Dimension of variation (Color, Storage, Version, etc.)
+model WholesaleVariantLevel {
+  id                         String                   @id @default(cuid())
+  wholesaleVariableProductId String
+  wholesaleVariableProduct   WholesaleVariableProduct @relation(fields: [wholesaleVariableProductId], references: [id], onDelete: Cascade)
+
+  name      String   // e.g., "Color", "Storage"
+  sortOrder Int      // 1, 2, or 3
+  hasImages Boolean  @default(false) // Only ONE level may have images
+
+  options WholesaleVariantOption[]
+
+  @@unique([wholesaleVariableProductId, name])
+  @@index([wholesaleVariableProductId])
+  @@map("wholesale_variant_levels")
+}
+
+// Wholesale Variant Option - A specific value for a level (e.g., "Black", "128GB")
+model WholesaleVariantOption {
+  id             String                @id @default(cuid())
+  variantLevelId String
+  variantLevel   WholesaleVariantLevel @relation(fields: [variantLevelId], references: [id], onDelete: Cascade)
+
+  name      String
+  sortOrder Int
+
+  // Media — only relevant when variantLevel.hasImages = true
+  videoType   VideoType?
+  videoUrl    String?
+  videoFileId String?
+  videoFile   MediaFile? @relation("WholesaleVariantOptionVideo", fields: [videoFileId], references: [id], onDelete: SetNull)
+
+  images WholesaleVariantOptionImage[]
+
+  variantsAsLevel1 WholesaleProductVariant[] @relation("WholesaleVariantLevel1Option")
+  variantsAsLevel2 WholesaleProductVariant[] @relation("WholesaleVariantLevel2Option")
+  variantsAsLevel3 WholesaleProductVariant[] @relation("WholesaleVariantLevel3Option")
+
+  @@unique([variantLevelId, name])
+  @@index([variantLevelId])
+  @@index([videoFileId])
+  @@map("wholesale_variant_options")
+}
+
+// Wholesale Variant Option Image
+model WholesaleVariantOptionImage {
+  id       String                 @id @default(cuid())
+  optionId String
+  option   WholesaleVariantOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  mediaFileId String
+  mediaFile   MediaFile @relation("WholesaleVariantOptionImages", fields: [mediaFileId], references: [id], onDelete: Cascade)
+  sortOrder   Int       @default(0)
+  isPrimary   Boolean   @default(false)
+
+  @@index([optionId])
+  @@index([mediaFileId])
+  @@map("wholesale_variant_option_images")
+}
+
+// Wholesale Product Variant - Per-combination stock/logistics (pricing is product-level via tiers)
+model WholesaleProductVariant {
+  id                         String                   @id @default(cuid())
+  wholesaleVariableProductId String
+  wholesaleVariableProduct   WholesaleVariableProduct @relation(fields: [wholesaleVariableProductId], references: [id], onDelete: Cascade)
+
+  // Variant combination (up to 3 levels)
+  level1OptionId String?
+  level1Option   WholesaleVariantOption? @relation("WholesaleVariantLevel1Option", fields: [level1OptionId], references: [id], onDelete: Cascade)
+  level2OptionId String?
+  level2Option   WholesaleVariantOption? @relation("WholesaleVariantLevel2Option", fields: [level2OptionId], references: [id], onDelete: Cascade)
+  level3OptionId String?
+  level3Option   WholesaleVariantOption? @relation("WholesaleVariantLevel3Option", fields: [level3OptionId], references: [id], onDelete: Cascade)
+
+  variantName String  // e.g., "Black, 128GB, International"
+  variantSlug String?
+
+  // Per-variant settings (NO price tiers — those are at product level)
+  availability      Boolean @default(true)  // Seller toggle per-variant availability
+  stock             Int
+  lowStockThreshold Int     @default(5)
+
+  hasSellerSku Boolean @default(false)
+  sellerSku    String?
+
+  packageWeight    Decimal  @db.Decimal(10, 3)
+  packageLength    Decimal  @db.Decimal(10, 2)
+  packageWidth     Decimal  @db.Decimal(10, 2)
+  packageHeight    Decimal  @db.Decimal(10, 2)
+  volumetricWeight Decimal? @db.Decimal(10, 3)
+
+  status ProductVariantStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([wholesaleVariableProductId, level1OptionId, level2OptionId, level3OptionId])
+  @@index([wholesaleVariableProductId])
+  @@index([level1OptionId])
+  @@index([level2OptionId])
+  @@index([level3OptionId])
+  @@index([status])
+  @@map("wholesale_product_variants")
+}
+
+// Product Version History - Track all changes
+model ProductVersion {
+  id        String  @id @default(cuid())
+  versionId String  @unique // PRD-VER-LK-EC-XXXXXXXX
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  // Version details
+  versionNumber     Int // Incremental version number
+  changeType        ProductChangeType // CREATED, SUBMITTED, APPROVED, REJECTED, etc.
+  changeDescription String? // Description of what changed
+
+  // Snapshot of product data at this version
+  dataSnapshot Json // Full product data snapshot
+
+  // Who made the change
+  changedBy     String? // Seller ID or Admin ID
+  changedByType ChangedByType // SELLER, ADMIN, SYSTEM
+
+  // Admin actions
+  adminId    String? // If changed by admin
+  adminNotes String?
+
+  // Timestamps
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+  @@index([changeType])
+  @@index([createdAt])
+  @@map("product_versions")
+}
+
+// Product Status Enum
+enum ProductStatus {
+  DRAFT // Seller saved as draft
+  PENDING // Submitted for admin review
+  UNDER_REVIEW // Admin is reviewing
+  APPROVED // Admin approved (published)
+  REJECTED // Admin rejected
+  OUT_OF_STOCK // Stock depleted (auto-status)
+  INACTIVE // Seller disabled availability
+  DELETED // Soft delete
+  VIOLATION // Product violates policies
+}
+
+// Product Type Enum
+enum ProductType {
+  SINGLE // Standard single product
+  VARIABLE // Multi-variant product
+  WHOLESALE_SINGLE // Wholesale single product
+  WHOLESALE_VARIABLE // Wholesale variable product
+}
+
+// Condition Type Enum
+enum ConditionType {
+  NEW // Factory sealed, unused
+  USED // Previously owned, functional
+  REFURBISHED // Professionally restored
+}
+
+// Video Type Enum
+enum VideoType {
+  YOUTUBE // YouTube URL
+  UPLOAD // Uploaded video
+}
+
+// Warranty Type Enum
+enum WarrantyType {
+  NO_WARRANTY // No warranty
+  SELLER_WARRANTY // Warranty provided by seller
+  MANUFACTURER_WARRANTY // Warranty provided by manufacturer
+}
+
+// Warranty Unit Enum
+enum WarrantyUnit {
+  MONTHS // Warranty in months
+  YEARS // Warranty in years
+}
+
+// Product Change Type Enum
+enum ProductChangeType {
+  CREATED // Product created as draft
+  SUBMITTED // Submitted for review
+  APPROVED // Approved by admin
+  REJECTED // Rejected by admin
+  EDITED // Edited by seller
+  RESUBMITTED // Resubmitted after rejection
+  ACTIVATED // Availability turned on
+  INACTIVATED // Availability turned off
+  DELETED // Soft deleted
+  RESTORED // Restored from deleted
+  PRICE_CHANGED // Price updated
+  STOCK_UPDATED // Stock updated
+  BRAND_APPROVED // Brand approved (auto-transition)
+}
+
+// Changed By Type Enum
+enum ChangedByType {
+  SELLER // Changed by seller
+  ADMIN // Changed by admin
+  SYSTEM // Automated system change
+}
+
+// ============================================
+// CART MODELS
+// ============================================
+
+model Cart {
+  id             String               @id @default(cuid())
+  userId         String               @unique
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items          CartItem[]
+  validationLogs CartValidationLog[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@map("carts")
+}
+
+model CartItem {
+  id            String                @id @default(cuid())
+  cartId        String
+  productId     String
+  variantId     String?               // ProductVariant.id or WholesaleProductVariant.id — no FK, resolved by productType
+  quantity      Int                   @default(1)
+  snapshotPrice Decimal?              @db.Decimal(14, 2) // effective unit price at time of add; null for wholesale tier products
+  isHidden      Boolean               @default(false)    // soft-hide for temporarily unavailable items (recoverable)
+  hiddenReason  CartItemHiddenReason?
+  addedAt       DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId, variantId])
+  @@index([cartId])
+  @@index([productId])
+  @@index([cartId, isHidden])
+  @@map("cart_items")
+}
+
+enum CartItemHiddenReason {
+  PRODUCT_UNAVAILABLE
+  STORE_ON_HOLIDAY
+  OUT_OF_STOCK
+  VARIANT_UNAVAILABLE
+
+  @@map("cart_item_hidden_reason")
+}
+
+model CartValidationLog {
+  id         String    @id @default(cuid())
+  cartId     String
+  removed    Json      @default("{}")  // { unavailable[], holidayMode[], outOfStock[], variantUnavailable[] }
+  updated    Json      @default("{}")  // { quantityReduced[], priceIncreased[], priceDecreased[] }
+  flagged    Json      @default("{}")  // { belowMOQ[] }
+  hasChanges Boolean   @default(false)
+  isRead     Boolean   @default(false)
+  readAt     DateTime?
+  source     String    // 'BULL_JOB' | 'PLACE_ORDER'
+  createdAt  DateTime  @default(now())
+
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+
+  @@index([cartId, isRead])
+  @@map("cart_validation_logs")
+}
+
+model OfferAuditLog {
+  id             String    @id @default(cuid())
+  productId      String
+  variantId      String?   // null for SINGLE, ProductVariant.id for VARIABLE
+  offerPrice     Decimal   @db.Decimal(10, 2)
+  originalPrice  Decimal   @db.Decimal(10, 2)
+  offerValidFrom DateTime?
+  offerValidTo   DateTime?
+  clearedAt      DateTime  @default(now())
+  clearedBy      String    // EXPIRED_ON_READ | SELLER_REMOVED | ADMIN_REMOVED
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("offer_audit_logs")
+}
+
+// ============================================
+// DELIVERY PARTNER PICKUP POINTS
+// ============================================
+
+model KoombiyoPickupPoint {
+  id            String   @id @default(cuid())
+  name          String   @unique
+  address       String
+  phoneNumbers  String[]
+  googleMapsUrl String?
+  weekdayHours  String?
+  saturdayHours String?
+  isActive      Boolean  @default(true)
+
+  districtId String
+  district   District @relation(fields: [districtId], references: [id])
+  cityId     String
+  city       City     @relation(fields: [cityId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  purchases Purchase[]
+
+  @@index([districtId])
+  @@index([cityId])
+  @@map("koombiyo_pickup_points")
+}
+
+// ============================================
+// ORDER MANAGEMENT
+// ============================================
+
+enum DeliveryMode {
+  HOME_DELIVERY
+  PICKUP_POINT
+}
+
+enum PaymentMethod {
+  CASH_ON_DELIVERY
+  CARD
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  READY_TO_SHIP
+  SHIPPED
+  DELIVERED
+  REJECTED
+  EXPIRED
+  CANCELLED
+  DELIVERY_FAILED
+  RETURNING
+  RETURNED
+}
+
+enum OrderItemStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum CancelledBy {
+  BUYER
+  SELLER
+  SYSTEM
+}
+
+enum OrderEventType {
+  ORDER_PLACED
+  ORDER_PROCESSING
+  ORDER_CANCELLED
+  ORDER_REJECTED
+  ORDER_EXPIRED
+  READY_TO_SHIP
+  SHIPPED
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  OUT_FOR_DELIVERY_ATTEMPT_2
+  OUT_FOR_DELIVERY_ATTEMPT_3
+  DELIVERY_RESCHEDULED
+  DELIVERED
+  DELIVERY_FAILED
+  RETURN_TO_SELLER
+  READY_FOR_PICKUP
+  ORDER_NOT_COLLECTED
+}
+
+model Sequence {
+  name    String @id
+  current Int    @default(0)
+
+  @@map("sequences")
+}
+
+model Purchase {
+  id            String @id @default(cuid())
+  purchaseId    String? @unique // P + YYMMDD + 6-digit serial e.g. P260511000001
+  purchaseNumber String? @unique // Deprecated compatibility field
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  deliveryMode   DeliveryMode
+  paymentMethod  PaymentMethod
+  paymentStatus  PaymentStatus @default(PENDING)
+
+  // Home delivery fields
+  deliveryAddressId String?
+  deliveryAddress   UserAddress? @relation(fields: [deliveryAddressId], references: [id])
+
+  // Pickup point fields
+  pickupPointId String?
+  pickupPoint   KoombiyoPickupPoint? @relation(fields: [pickupPointId], references: [id])
+
+  // Contact
+  contactNumber String?
+
+  // Totals (denormalised for receipts)
+  subtotal      Decimal @db.Decimal(10, 2)
+  shippingTotal Decimal @db.Decimal(10, 2)
+  grandTotal    Decimal @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("purchases")
+}
+
+model Order {
+  id             String @id @default(cuid())
+  orderId        String @unique // YYMMDD + 8-digit serial e.g. 26051100000001
+  orderNumber    String? @unique // Deprecated compatibility field
+  trackingNumber String? @unique // Matches the new order ID
+
+  purchaseId String?
+  purchase Purchase? @relation(fields: [purchaseId], references: [id])
+
+  sellerId String
+  seller   SellerAccount @relation(fields: [sellerId], references: [id])
+
+  status            OrderStatus @default(PENDING)
+  statusUpdatedAt   DateTime    @default(now())
+  acceptDeadline    DateTime       // 24h from order placement
+  shipByDeadline    DateTime?      // set when status → READY_TO_SHIP
+
+  // Per-order totals
+  subtotal      Decimal @db.Decimal(10, 2)
+  shippingFee   Decimal @db.Decimal(10, 2)
+  total         Decimal @db.Decimal(10, 2)
+
+  // COD collected per order
+  codCollected  Boolean @default(false)
+
+  // Rejection/cancellation reason
+  cancelledBy     CancelledBy?
+  cancellationNote String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items          OrderItem[]
+  trackingEvents OrderTrackingEvent[]
+  payout         Payout?
+  koombiyoWaybill KoombiyoWaybill?    @relation("KoombiyoWaybillOrder")
+  koombiyoOrder   KoombiyoOrder?      @relation("KoombiyoOrderRef")
+
+  @@index([purchaseId])
+  @@index([sellerId])
+  @@index([status])
+  @@index([acceptDeadline])
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String @id @default(cuid())
+  orderId String
+  order   Order @relation(fields: [orderId], references: [id])
+
+  productId         String
+  variantId         String?
+  productName       String
+  variantName       String?
+  variantOptions    Json?
+  freeItems         Json?
+  sku               String?
+  imageUrl          String?
+  categoryLevel3Id  String? // Product's L3 category at order time (for Koombiyo description)
+
+  quantity      Int
+  unitPrice     Decimal @db.Decimal(10, 2)
+  subtotal      Decimal @db.Decimal(10, 2)
+  packageWeight Decimal @db.Decimal(10, 3) @default(0)
+
+  status           OrderItemStatus @default(PENDING)
+  cancelledBy      CancelledBy?
+  cancellationNote String?
+
+  // Stock restore tracking
+  stockRestored Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model OrderTrackingEvent {
+  id         String @id @default(cuid())
+  orderId String
+  order   Order @relation(fields: [orderId], references: [id])
+
+  eventType   OrderEventType
+  description String?
+  happenedAt  DateTime          @default(now())
+
+  @@index([orderId])
+  @@map("order_tracking_events")
+}
+
+// ============================================
+// ACCOUNT DELETION MODELS
+// ============================================
+
+enum DeletionReasonCategory {
+  DUPLICATE_ACCOUNT
+  NOT_USING_PORTAL
+  TOO_MANY_NOTIFICATIONS
+  FOUND_BETTER_ALTERNATIVE
+  TECHNICAL_ISSUES
+  POOR_EXPERIENCE
+  CREATING_NEW_ACCOUNT
+  TEMPORARY_BREAK
+  OTHER
+}
+
+enum DeletionRequestStatus {
+  PENDING_VERIFICATION  // OTP sent, awaiting verification
+  PENDING_DELETION      // 7-day recovery window active
+  RECOVERED             // User logged in and cancelled within 7 days
+  PROCESSING            // Cron job is running anonymization
+  COMPLETED             // Anonymization done
+  CANCELLED             // Cancelled by admin compliance hold
+}
+
+enum DeletionVerificationMethod {
+  MOBILE_OTP
+  EMAIL_OTP
+}
+
+enum DeletionAuditEvent {
+  REQUEST_INITIATED
+  OTP_SENT
+  OTP_VERIFIED
+  OTP_FAILED
+  PENDING_DELETION_STARTED
+  RECOVERED_VIA_LOGIN
+  DELETION_JOB_STARTED
+  DELETION_JOB_COMPLETED
+  DELETION_JOB_FAILED
+  COMPLIANCE_HOLD_APPLIED
+  COMPLIANCE_HOLD_RELEASED
+}
+
+enum DeletionAccountType {
+  BUYER
+  SELLER
+}
+
+model AccountDeletionRequest {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  status             DeletionRequestStatus      @default(PENDING_VERIFICATION)
+  reasonCategory     DeletionReasonCategory?
+  customReason       String?
+  verificationMethod DeletionVerificationMethod
+  otpIdentifier      String
+
+  initiatedAt         DateTime  @default(now())
+  verifiedAt          DateTime?
+  scheduledDeletionAt DateTime?
+  recoveredAt         DateTime?
+  completedAt         DateTime?
+
+  @@index([userId])
+  @@index([status])
+  @@index([scheduledDeletionAt])
+  @@map("account_deletion_requests")
+}
+
+model SellerDeletionRequest {
+  id       String        @id @default(cuid())
+  sellerId String
+  seller   SellerAccount @relation(fields: [sellerId], references: [id])
+
+  status             DeletionRequestStatus      @default(PENDING_VERIFICATION)
+  reasonCategory     DeletionReasonCategory?
+  customReason       String?
+  verificationMethod DeletionVerificationMethod
+  otpIdentifier      String
+
+  initiatedAt         DateTime  @default(now())
+  verifiedAt          DateTime?
+  scheduledDeletionAt DateTime?
+  recoveredAt         DateTime?
+  completedAt         DateTime?
+
+  @@index([sellerId])
+  @@index([status])
+  @@index([scheduledDeletionAt])
+  @@map("seller_deletion_requests")
+}
+
+model DeletionAuditLog {
+  id          String              @id @default(cuid())
+  accountType DeletionAccountType
+  accountIdHash String            // HMAC of user.id or seller.id — survives anonymization
+  requestId   String?             // loose reference, not FK
+
+  event   DeletionAuditEvent
+  details Json?
+
+  occurredAt DateTime @default(now())
+
+  @@index([accountIdHash])
+  @@index([event])
+  @@index([occurredAt])
+  @@map("deletion_audit_logs")
+}
+
+model DeletedEmailRegistry {
+  id            String    @id @default(cuid())
+  emailHashHmac String    @unique
+  mobileHashHmac String?  @unique
+  deletionCount Int       @default(0)
+  blockedAt     DateTime?
+  lastDeletedAt DateTime
+
+  @@index([emailHashHmac])
+  @@map("deleted_email_registry")
+}
+
+// ============================================
+// WISHLIST MODELS
+// ============================================
+
+model Wishlist {
+  id        String         @id @default(cuid())
+  userId    String         @unique
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     WishlistItem[]
+  createdAt DateTime       @default(now())
+
+  @@map("wishlists")
+}
+
+model WishlistItem {
+  id         String   @id @default(cuid())
+  wishlistId String
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  addedAt    DateTime @default(now())
+
+  @@unique([wishlistId, productId])
+  @@index([wishlistId])
+  @@index([productId])
+  @@index([addedAt])
+  @@map("wishlist_items")
+}
+
+// ============================================
+// COMMISSION RATE MODELS
+// ============================================
+
+model CommissionRate {
+  id         String   @id @default(cuid())
+  categoryId String   @unique // L3 categories only — enforced in service
+  rate       Decimal  @db.Decimal(5, 2) // e.g., 2.50 = 2.5%
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  category Category               @relation(fields: [categoryId], references: [id])
+  history  CommissionRateHistory[]
+
+  @@index([categoryId])
+  @@map("commission_rates")
+}
+
+model CommissionRateHistory {
+  id               String    @id @default(cuid())
+  commissionRateId String
+  rate             Decimal   @db.Decimal(5, 2)
+  effectiveFrom    DateTime  // when this rate became active
+  effectiveTo      DateTime? // null = currently active
+  changedByAdminId String?   // null for seeded/system rates
+  createdAt        DateTime  @default(now())
+
+  commissionRate CommissionRate @relation(fields: [commissionRateId], references: [id], onDelete: Cascade)
+
+  @@index([commissionRateId])
+  @@index([effectiveFrom])
+  @@map("commission_rate_history")
+}
+
+// ============================================
+// CONTROL PANEL USER MODEL
+// ============================================
+
+model ControlPanelUser {
+  id           String  @id @default(cuid())
+  userId       String  @unique // CP-LK-XXXXXXXX
+  email        String  @unique
+  fullName     String
+  passwordHash String
+  salt         String
+  isActive     Boolean @default(true)
+
+  lastLoginAt          DateTime?
+  lastPasswordChangeAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  paymentRecords PaymentRecord[]
+
+  @@index([email])
+  @@map("control_panel_users")
+}
+
+// ============================================
+// PAYOUT MODELS
+// ============================================
+
+enum PayoutStatus {
+  PENDING
+  SCHEDULED
+  PROCESSING
+  PAID
+  ON_HOLD
+}
+
+enum PaymentRecordType {
+  ORDER  // 1 seller, 1 order
+  SELLER // 1 seller, multiple orders
+  BATCH  // multiple sellers, 1 order each
+  BULK   // multiple sellers, multiple orders
+}
+
+model Payout {
+  id         String @id @default(cuid())
+  orderId String @unique
+  sellerId   String
+
+  // Amounts (computed at PENDING creation; recalculated at SCHEDULED if returns added)
+  grossAmount      Decimal @default(0) @db.Decimal(15, 2)
+  totalDiscounts   Decimal @default(0) @db.Decimal(15, 2)
+  totalCommissions Decimal @default(0) @db.Decimal(15, 2)
+  cardFeeAmount    Decimal @default(0) @db.Decimal(15, 2)
+  totalReturns     Decimal @default(0) @db.Decimal(15, 2)
+  totalPenalties   Decimal @default(0) @db.Decimal(15, 2)
+  totalAdjustments Decimal @default(0) @db.Decimal(15, 2)
+  netAmount        Decimal @default(0) @db.Decimal(15, 2) // what seller receives
+
+  // Platform profit = commissions only (excl. payment handling + logistics)
+  platformProfit Decimal @default(0) @db.Decimal(15, 2)
+
+  status PayoutStatus @default(PENDING)
+
+  // Four timeline milestones shown in UI
+  orderPlacedAt      DateTime
+  paymentConfirmedAt DateTime?
+  scheduledAt        DateTime?
+  processingAt       DateTime?
+  paidAt             DateTime?
+  onHoldAt           DateTime?
+  onHoldReason       String?
+
+  // Bank details — snapshot at PROCESSING time
+  bankName          String?
+  branchName        String?
+  accountHolderName String?
+  accountNumber     String? // stored full; returned masked ****XXXX
+
+  paymentRecordId   String?
+  processedByUserId String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order      Order        @relation(fields: [orderId], references: [id])
+  seller        SellerAccount   @relation(fields: [sellerId], references: [id])
+  breakdown     PayoutBreakdown?
+  paymentRecord PaymentRecord?  @relation(fields: [paymentRecordId], references: [id])
+  statusLogs    PayoutStatusLog[]
+
+  @@index([sellerId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("payouts")
+}
+
+model PayoutBreakdown {
+  id       String @id @default(cuid())
+  payoutId String @unique
+
+  // Section totals for quick display
+  orderAmount      Decimal @default(0) @db.Decimal(15, 2)
+  discountsTotal   Decimal @default(0) @db.Decimal(15, 2)
+  commissionsTotal Decimal @default(0) @db.Decimal(15, 2)
+  cardFeeTotal     Decimal @default(0) @db.Decimal(15, 2)
+  returnsTotal     Decimal @default(0) @db.Decimal(15, 2)
+  penaltiesTotal   Decimal @default(0) @db.Decimal(15, 2)
+  adjustmentsTotal Decimal @default(0) @db.Decimal(15, 2)
+  netEarnings      Decimal @default(0) @db.Decimal(15, 2)
+
+  // Line-item arrays stored as JSON
+  items       Json @default("[]") // [{ productName, variant, qty, unitPrice, subtotal, isFree }]
+  discounts   Json @default("[]") // [{ label, type, amount }]
+  commissions Json @default("[]") // [{ categoryName, rate, amount }]
+  cardFee     Json?               // { rate, amount } | null
+  returns     Json @default("[]") // [{ trackingNo, productName, amount }]
+  penalties   Json @default("[]") // [{ reason, amount }]
+  adjustments Json @default("[]") // [{ description, amount }]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payout Payout @relation(fields: [payoutId], references: [id], onDelete: Cascade)
+
+  @@map("payout_breakdowns")
+}
+
+model PaymentRecord {
+  id        String            @id @default(cuid())
+  reference String            @unique // BATCH-XXXX or PAY-XXXX
+  type      PaymentRecordType
+
+  totalAmount Decimal @db.Decimal(15, 2)
+  sellerCount Int
+  payoutCount Int
+
+  // Reference document (bank slip / transfer receipt)
+  documentUrl  String
+  documentName String
+  documentSize Int    // bytes
+
+  recordedByUserId String
+  recordedAt       DateTime
+
+  createdAt DateTime @default(now())
+
+  recordedBy ControlPanelUser @relation(fields: [recordedByUserId], references: [id])
+  payouts    Payout[]
+
+  @@index([type])
+  @@index([recordedAt])
+  @@map("payment_records")
+}
+
+model PayoutStatusLog {
+  id         String        @id @default(cuid())
+  payoutId   String
+  fromStatus PayoutStatus?
+  toStatus   PayoutStatus
+  changedBy  String        // control panel userId or "SYSTEM"
+  reason     String?
+  createdAt  DateTime      @default(now())
+
+  payout Payout @relation(fields: [payoutId], references: [id], onDelete: Cascade)
+
+  @@index([payoutId])
+  @@index([createdAt])
+  @@map("payout_status_logs")
+}
+
+// ============================================
+// KOOMBIYO DELIVERY INTEGRATION
+// ============================================
+
+enum KoombiyoVehicleType {
+  BIKE
+  THREE_WHEEL
+  LORRY
+}
+
+model KoombiyoWaybill {
+  id            Int       @id @default(autoincrement())
+  waybillNumber String    @unique
+  isUsed        Boolean   @default(false)
+  usedAt        DateTime?
+  orderId       String?   @unique
+  allocatedAt   DateTime  @default(now())
+
+  order Order? @relation("KoombiyoWaybillOrder", fields: [orderId], references: [id])
+
+  @@index([isUsed])
+  @@map("koombiyo_waybills")
+}
+
+model KoombiyoOrder {
+  id               Int                  @id @default(autoincrement())
+  orderId          String               @unique
+  waybillNumber    String               @unique
+  vehicleType      KoombiyoVehicleType  @default(BIKE) // stored at ready-to-ship time — don't wait for pickup request
+  koombiyoStatusId Int?
+  koombiyoStatus   String?
+  weight           Decimal?             @db.Decimal(10, 3)
+  delCharge        Decimal?             @db.Decimal(10, 2)
+  lastStatusAt     DateTime?
+  pickupRequestId  Int?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+
+  order         Order                   @relation("KoombiyoOrderRef", fields: [orderId], references: [id])
+  pickupRequest KoombiyoPickupRequest?  @relation(fields: [pickupRequestId], references: [id])
+
+  @@index([waybillNumber])
+  @@index([pickupRequestId])
+  @@map("koombiyo_orders")
+}
+
+model KoombiyoPickupRequest {
+  id            Int                  @id @default(autoincrement())
+  sellerId      String
+  vehicleType   KoombiyoVehicleType  @default(BIKE)
+  pickupAddress String
+  latitude      Decimal              @db.Decimal(10, 7)
+  longitude     Decimal              @db.Decimal(10, 7)
+  phone         String
+  qty           Int
+  remark        String?
+  rawResponse   Json?
+  requestedAt   DateTime             @default(now())
+
+  orders KoombiyoOrder[]
+
+  @@index([sellerId])
+  @@map("koombiyo_pickup_requests")
+}
+
+// ─── Portal Business (directory listings — distinct from seller BusinessDetails KYC) ───
+
+enum BusinessRegistrationStep {
+  ACCOUNT
+  BUSINESS_DETAILS
+  CONTACT_DETAILS
+  ADDRESS_DETAILS
+  COMPLETE
+}
+
+enum BusinessListingStatus {
+  DRAFT
+  APPROVED
+  SUSPENDED
+}
+
+enum BusinessContactDesignation {
+  OWNER
+  MANAGER
+  EMPLOYEE
+  DIRECTOR
+  PARTNER
+  CEO
+  OTHER
+}
+
+enum BusinessEmployeeRange {
+  R_1_5
+  R_6_10
+  R_11_25
+  R_26_50
+  R_51_100
+  R_100_PLUS
+}
+
+enum BusinessLanguage {
+  SINHALA
+  TAMIL
+  ENGLISH
+}
+
+enum BusinessContactChannelKind {
+  MOBILE
+  WHATSAPP
+  LANDLINE
+  FAX
+  EMAIL
+}
+
+enum BusinessCategoryKind {
+  L1
+  L2
+  L3
+}
+
+enum BusinessServiceAreaLevel {
+  PROVINCE
+  DISTRICT
+  CITY
+}
+
+enum BusinessGalleryMediaKind {
+  IMAGE
+  VIDEO
+}
+
+enum BusinessOfferingKind {
+  SERVICE
+  FOOD
+}
+
+enum BusinessReviewStatus {
+  PUBLISHED
+  HIDDEN
+}
+
+enum BusinessAnswerResponderKind {
+  OWNER
+  PORTAL
+}
+
+enum BusinessReportReason {
+  INCORRECT_INFO
+  SPAM
+  FRAUD
+  INAPPROPRIATE
+  OTHER
+}
+
+model BusinessCategory {
+  id           String               @id @default(cuid())
+  name         String
+  slug         String               @unique
+  kind         BusinessCategoryKind
+  iconKey      String?
+  parentId     String?
+  parent       BusinessCategory?    @relation("CatTree", fields: [parentId], references: [id])
+  children     BusinessCategory[]   @relation("CatTree")
+  isActive     Boolean              @default(true)
+  sortOrder    Int                  @default(0)
+  showOnHome   Boolean              @default(false)
+  asMain       Business[]           @relation("MainCategory")
+  relatedLinks BusinessSubCategoryLink[]
+
+  @@index([kind, isActive])
+  @@index([parentId, sortOrder])
+  @@map("business_categories")
+}
+
+model Business {
+  id                  String                      @id @default(cuid())
+  businessId          String                      @unique // PL-BIZ-LK-XXXXXXXX
+  ownerUserId         String // buyer User may own multiple listings
+  owner               User                        @relation("OwnedBusinesses", fields: [ownerUserId], references: [id])
+  name                String?
+  nameLower           String?
+  description         String?
+  profileImageUrl     String?
+  coverImageUrl       String?
+  mainCategoryId      String?
+  mainCategory        BusinessCategory?           @relation("MainCategory", fields: [mainCategoryId], references: [id])
+  contactPersonName   String?
+  designation         BusinessContactDesignation?
+  ownerName           String?
+  establishedYear     Int?
+  employeeRange       BusinessEmployeeRange?
+  registrationType    String?
+  registrationNumber  String?
+  languages           BusinessLanguage[]          @default([])
+  website             String?
+  facebook            String?
+  instagram           String?
+  youtube             String?
+  tiktok              String?
+  x                   String?
+  linkedIn            String?
+  registrationStep    BusinessRegistrationStep    @default(ACCOUNT)
+  status              BusinessListingStatus       @default(DRAFT)
+  hoursSameForAllDays Boolean                     @default(false)
+  servesAllIsland     Boolean                     @default(false)
+  avgRating           Float                       @default(0)
+  reviewCount         Int                         @default(0)
+  isSponsored         Boolean                     @default(false)
+  sponsoredUntil      DateTime?
+  sponsoredSortOrder  Int                         @default(0)
+  createdAt           DateTime                    @default(now())
+  updatedAt           DateTime                    @updatedAt
+  subCategories       BusinessSubCategoryLink[]
+  channels            BusinessContactChannel[]
+  hoursDays           BusinessHoursDay[]
+  address             BusinessAddress?
+  serviceAreas               BusinessServiceArea[]
+  facilityLinks              BusinessFacilityLink[]
+  awards                     BusinessAward[]
+  certificates               BusinessCertificate[]
+  professionalAssociations   BusinessProfessionalAssociation[]
+  galleryImages              BusinessGalleryImage[]
+  saves                      BusinessSave[]
+  offeringLinks              BusinessOfferingLink[]
+  menuImages                 BusinessMenuImage[]
+  reviews                    BusinessReview[]
+  questions                  BusinessQuestion[]
+  reports                    BusinessReport[]
+
+  @@index([ownerUserId])
+  @@index([status])
+  @@index([mainCategoryId])
+  @@map("businesses")
+}
+
+model BusinessSave {
+  userId     String
+  businessId String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@id([userId, businessId])
+  @@index([userId, createdAt])
+  @@index([businessId])
+  @@map("business_saves")
+}
+
+model BusinessSubCategoryLink {
+  businessId String
+  categoryId String
+  business   Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  category   BusinessCategory @relation(fields: [categoryId], references: [id])
+
+  @@id([businessId, categoryId])
+  @@map("business_sub_category_links")
+}
+
+model BusinessContactChannel {
+  id          String                     @id @default(cuid())
+  businessId  String
+  business    Business                   @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  kind        BusinessContactChannelKind
+  countryCode String                     @default("+94")
+  number      String
+  e164        String
+  isVerified  Boolean                    @default(false)
+  verifiedAt  DateTime?
+  sortOrder   Int                        @default(0)
+
+  @@index([businessId, kind])
+  @@index([e164])
+  @@map("business_contact_channels")
+}
+
+model BusinessHoursDay {
+  id         String              @id @default(cuid())
+  businessId String
+  business   Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  dayOfWeek  Int // 1=Mon .. 7=Sun
+  isOpen     Boolean             @default(false)
+  is24Hours  Boolean             @default(false)
+  slots      BusinessHoursSlot[]
+
+  @@unique([businessId, dayOfWeek])
+  @@map("business_hours_days")
+}
+
+model BusinessHoursSlot {
+  id        String           @id @default(cuid())
+  dayId     String
+  day       BusinessHoursDay @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  openTime  String
+  closeTime String
+  sortOrder Int              @default(0)
+
+  @@map("business_hours_slots")
+}
+
+model BusinessAddress {
+  id           String   @id @default(cuid())
+  businessId   String   @unique
+  business     Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  addressLine1 String
+  addressLine2 String?
+  countryId    String
+  provinceId   String
+  districtId   String
+  cityId       String
+  latitude     Float
+  longitude    Float
+
+  @@map("business_addresses")
+}
+
+model BusinessServiceArea {
+  id         String                   @id @default(cuid())
+  businessId String
+  business   Business                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  level      BusinessServiceAreaLevel
+  locationId String
+
+  @@unique([businessId, level, locationId])
+  @@index([businessId])
+  @@map("business_service_areas")
+}
+
+model BusinessFacility {
+  id        String                @id @default(cuid())
+  code      String                @unique
+  name      String
+  iconKey   String
+  sortOrder Int                   @default(0)
+  isActive  Boolean               @default(true)
+  links     BusinessFacilityLink[]
+
+  @@index([isActive, sortOrder])
+  @@map("business_facilities")
+}
+
+model BusinessFacilityLink {
+  businessId String
+  facilityId String
+  business   Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  facility   BusinessFacility @relation(fields: [facilityId], references: [id], onDelete: Cascade)
+
+  @@id([businessId, facilityId])
+  @@map("business_facility_links")
+}
+
+model BusinessAward {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  title      String
+  awardedBy  String
+  month      Int
+  year       Int
+  photoUrl   String
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([businessId])
+  @@map("business_awards")
+}
+
+model BusinessCertificate {
+  id          String   @id @default(cuid())
+  businessId  String
+  business    Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  title       String
+  certifiedBy String
+  month       Int
+  year        Int
+  photoUrl    String
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([businessId])
+  @@map("business_certificates")
+}
+
+model BusinessProfessionalAssociation {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  name       String
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([businessId])
+  @@map("business_professional_associations")
+}
+
+model BusinessGalleryImage {
+  id               String                   @id @default(cuid())
+  businessId       String
+  business         Business                 @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  uploadedByUserId String
+  uploadedBy       User                     @relation("BusinessGalleryUploads", fields: [uploadedByUserId], references: [id])
+  url              String
+  kind             BusinessGalleryMediaKind @default(IMAGE)
+  thumbnailUrl     String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@index([businessId, createdAt])
+  @@index([businessId, uploadedByUserId])
+  @@map("business_gallery_images")
+}
+
+model BusinessOffering {
+  id        String               @id @default(cuid())
+  code      String               @unique
+  name      String
+  iconKey   String
+  kind      BusinessOfferingKind
+  sortOrder Int                  @default(0)
+  isActive  Boolean              @default(true)
+  links     BusinessOfferingLink[]
+
+  @@index([kind, isActive, sortOrder])
+  @@map("business_offerings")
+}
+
+model BusinessOfferingLink {
+  businessId String
+  offeringId String
+  business   Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  offering   BusinessOffering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+
+  @@id([businessId, offeringId])
+  @@map("business_offering_links")
+}
+
+model BusinessMenuImage {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  url        String
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([businessId, sortOrder])
+  @@map("business_menu_images")
+}
+
+model BusinessReview {
+  id           String               @id @default(cuid())
+  businessId   String
+  business     Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating       Int
+  body         String
+  status       BusinessReviewStatus @default(PUBLISHED)
+  helpfulCount Int                  @default(0)
+  media        BusinessReviewMedia[]
+  helpfulMarks BusinessReviewHelpful[]
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@unique([businessId, userId])
+  @@index([businessId, status, createdAt])
+  @@map("business_reviews")
+}
+
+model BusinessReviewMedia {
+  id        String         @id @default(cuid())
+  reviewId  String
+  review    BusinessReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int            @default(0)
+
+  @@index([reviewId])
+  @@map("business_review_media")
+}
+
+model BusinessReviewHelpful {
+  reviewId String
+  userId   String
+  review   BusinessReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@id([reviewId, userId])
+  @@index([userId])
+  @@map("business_review_helpful")
+}
+
+model BusinessQuestion {
+  id        String          @id @default(cuid())
+  businessId String
+  business  Business        @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  answer    BusinessAnswer?
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([businessId, createdAt])
+  @@map("business_questions")
+}
+
+model BusinessAnswer {
+  id               String                     @id @default(cuid())
+  questionId       String                     @unique
+  question         BusinessQuestion           @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  responderKind    BusinessAnswerResponderKind
+  responderUserId  String?
+  responder        User?                      @relation(fields: [responderUserId], references: [id], onDelete: SetNull)
+  body             String
+  createdAt        DateTime                   @default(now())
+  updatedAt        DateTime                   @updatedAt
+
+  @@map("business_answers")
+}
+
+model BusinessReport {
+  id              String               @id @default(cuid())
+  businessId      String
+  business        Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  reporterUserId  String
+  reporter        User                 @relation(fields: [reporterUserId], references: [id], onDelete: Cascade)
+  reason          BusinessReportReason
+  details         String?
+  createdAt       DateTime             @default(now())
+
+  @@unique([businessId, reporterUserId])
+  @@index([businessId, createdAt])
+  @@map("business_reports")
+}
+
+// ============================================
+// PRODUCT Q&A + RATINGS & REVIEWS (buyer engagement)
+// ============================================
+// Buyer-facing product Questions & Answers and Ratings & Reviews, plus store
+// (seller) Ratings & Reviews — back the marketplace product page Q&A widget and
+// the seller "Ratings, Reviews & Questions" hub.
+
+enum ProductQuestionStatus {
+  PENDING
+  ANSWERED
+}
+
+enum ReviewVisibility {
+  PUBLISHED
+  HIDDEN
+}
+
+enum AnswerResponderKind {
+  SELLER
+  PORTAL
+}
+
+// A question a buyer asks about a product. A seller (product owner) — or Portal
+// customer support — answers it. Once answered, status flips PENDING -> ANSWERED.
+model ProductQuestion {
+  id        String               @id @default(cuid())
+  productId String
+  product   Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  status    ProductQuestionStatus @default(PENDING)
+  answer    ProductAnswer?
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  @@index([productId, status, createdAt])
+  @@map("product_questions")
+}
+
+model ProductAnswer {
+  id            String              @id @default(cuid())
+  productId     String
+  product       Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  questionId    String              @unique
+  question      ProductQuestion     @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  sellerId      String?
+  seller        SellerAccount?      @relation(fields: [sellerId], references: [id], onDelete: SetNull)
+  body          String
+  responderKind AnswerResponderKind @default(SELLER)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@index([productId])
+  @@index([sellerId])
+  @@map("product_answers")
+}
+
+// Buyer rating & review on an individual product.
+model ProductReview {
+  id           String              @id @default(cuid())
+  productId    String
+  product      Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating       Int                 // 1-5 (5 = best)
+  title        String?
+  body         String?
+  status       ReviewVisibility    @default(PUBLISHED)
+  helpfulCount Int                 @default(0)
+  media        ProductReviewMedia[]
+  helpful      ProductReviewHelpful[]
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@unique([productId, userId])
+  @@index([productId, status, createdAt])
+  @@map("product_reviews")
+}
+
+model ProductReviewMedia {
+  id       String        @id @default(cuid())
+  reviewId String
+  review   ProductReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  url      String
+  sortOrder Int          @default(0)
+
+  @@index([reviewId])
+  @@map("product_review_media")
+}
+
+model ProductReviewHelpful {
+  reviewId  String
+  userId    String
+  review    ProductReview @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@id([reviewId, userId])
+  @@index([userId])
+  @@map("product_review_helpful")
+}
+
+// Buyer rating & review on a seller's store.
+model StoreRating {
+  id            String              @id @default(cuid())
+  sellerId      String
+  seller        SellerAccount       @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating        Int                 // 1-5 (5 = best)
+  body          String?
+  status        ReviewVisibility    @default(PUBLISHED)
+  helpfulCount  Int                 @default(0)
+  helpful       StoreRatingHelpful[]
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  @@unique([sellerId, userId])
+  @@index([sellerId, status, createdAt])
+  @@map("store_ratings")
+}
+
+model StoreRatingHelpful {
+  ratingId  String
+  userId    String
+  rating    StoreRating @relation(fields: [ratingId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime    @default(now())
+
+  @@id([ratingId, userId])
+  @@index([userId])
+  @@map("store_rating_helpful")
+}

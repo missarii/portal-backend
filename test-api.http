@@ -1,0 +1,242 @@
+### E-Commerce Authentication API Tests
+### Use REST Client extension in VS Code or similar tools
+
+@baseUrl = http://localhost:3000
+@mobile = 771234567
+
+### 1. Initiate Signup - Send OTP
+POST {{baseUrl}}/auth/signup/mobile
+Content-Type: application/json
+
+{
+  "mobile": "{{mobile}}",
+  "termsAccepted": true
+}
+
+### 2. Verify OTP (Check console for OTP code)
+POST {{baseUrl}}/auth/signup/verify-otp
+Content-Type: application/json
+
+{
+  "mobile": "{{mobile}}",
+  "code": "123456"
+}
+
+### 3. Set Password and Complete Registration
+POST {{baseUrl}}/auth/signup/set-password
+Content-Type: application/json
+
+{
+  "mobile": "{{mobile}}",
+  "password": "MyP@ssw0rd123",
+  "confirmPassword": "MyP@ssw0rd123"
+}
+
+### 4. Resend OTP (if needed)
+POST {{baseUrl}}/auth/signup/resend-otp
+Content-Type: application/json
+
+{
+  "mobile": "{{mobile}}"
+}
+
+### Portal Business — Categories (public)
+GET {{baseUrl}}/portal-business/categories?kind=L1&parentId=root
+
+### Portal Business — Category children (use an L1 id from previous response)
+# GET {{baseUrl}}/portal-business/categories?parentId={{l1CategoryId}}
+
+### Portal Business — Upload profile image (buyer JWT)
+# POST {{baseUrl}}/portal-business/me/media?kind=profile
+# Authorization: Bearer {{token}}
+# Content-Type: multipart/form-data
+# file: <select file>
+
+### Portal Business — Registration (buyer JWT)
+@buyerToken = YOUR_BUYER_JWT
+@l1CategoryId = PASTE_L1_ID
+@countryId = PASTE_COUNTRY_ID
+@provinceId = PASTE_PROVINCE_ID
+@districtId = PASTE_DISTRICT_ID
+@cityId = PASTE_CITY_ID
+
+### Portal Business — Internal reset (no auth; encode @ as %40)
+# DELETE {{baseUrl}}/portal-business/internal/email/user%40example.com
+
+# Get registration (creates draft if none)
+GET {{baseUrl}}/portal-business/registration
+Authorization: Bearer {{buyerToken}}
+
+# Business details + hours
+POST {{baseUrl}}/portal-business/registration/business_details
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "name": "Smoke Test Cafe",
+  "mainCategoryId": "{{l1CategoryId}}",
+  "hoursSameForAllDays": true,
+  "hoursDays": [
+    {
+      "dayOfWeek": 1,
+      "isOpen": true,
+      "is24Hours": false,
+      "slots": [{ "openTime": "09:00", "closeTime": "17:00", "sortOrder": 0 }]
+    },
+    {
+      "dayOfWeek": 2,
+      "isOpen": true,
+      "is24Hours": false,
+      "slots": [{ "openTime": "09:00", "closeTime": "17:00", "sortOrder": 0 }]
+    },
+    {
+      "dayOfWeek": 3,
+      "isOpen": true,
+      "is24Hours": false,
+      "slots": [{ "openTime": "09:00", "closeTime": "17:00", "sortOrder": 0 }]
+    },
+    {
+      "dayOfWeek": 4,
+      "isOpen": true,
+      "is24Hours": false,
+      "slots": [{ "openTime": "09:00", "closeTime": "17:00", "sortOrder": 0 }]
+    },
+    {
+      "dayOfWeek": 5,
+      "isOpen": true,
+      "is24Hours": false,
+      "slots": [{ "openTime": "09:00", "closeTime": "17:00", "sortOrder": 0 }]
+    },
+    {
+      "dayOfWeek": 6,
+      "isOpen": true,
+      "is24Hours": false,
+      "slots": [{ "openTime": "09:00", "closeTime": "17:00", "sortOrder": 0 }]
+    },
+    {
+      "dayOfWeek": 7,
+      "isOpen": false,
+      "is24Hours": false,
+      "slots": []
+    }
+  ]
+}
+
+# Contact
+POST {{baseUrl}}/portal-business/registration/contact
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "contactPersonName": "Sunil Kumara",
+  "designation": "OWNER",
+  "channels": [
+    {
+      "kind": "MOBILE",
+      "countryCode": "+94",
+      "number": "771234567",
+      "e164": "+94771234567",
+      "sortOrder": 0
+    },
+    {
+      "kind": "WHATSAPP",
+      "countryCode": "+94",
+      "number": "771234567",
+      "e164": "+94771234567",
+      "sortOrder": 0
+    }
+  ]
+}
+
+# Address → goes live (APPROVED)
+POST {{baseUrl}}/portal-business/registration/address
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "addressLine1": "No. 25, Main Street",
+  "addressLine2": "Floor 2",
+  "countryId": "{{countryId}}",
+  "provinceId": "{{provinceId}}",
+  "districtId": "{{districtId}}",
+  "cityId": "{{cityId}}",
+  "latitude": 6.9271,
+  "longitude": 79.8612
+}
+
+### Portal Business — Contact OTP (buyer JWT)
+# Send OTP (9-digit local number; country defaults to +94)
+POST {{baseUrl}}/portal-business/registration/contact/send-otp
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "number": "771234567"
+}
+
+# Verify OTP (attaches verified channel to draft)
+POST {{baseUrl}}/portal-business/registration/contact/verify-otp
+Authorization: Bearer {{buyerToken}}
+Content-Type: application/json
+
+{
+  "kind": "MOBILE",
+  "countryCode": "+94",
+  "number": "771234567",
+  "code": "123456"
+}
+
+### 5. Get Profile (Protected Route - requires JWT token from step 3)
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer YOUR_JWT_TOKEN_HERE
+
+### Test Cases
+
+### Test: Invalid mobile format (should fail)
+POST {{baseUrl}}/auth/signup/mobile
+Content-Type: application/json
+
+{
+  "mobile": "0771234567",
+  "termsAccepted": true
+}
+
+### Test: Mobile without terms acceptance (should fail)
+POST {{baseUrl}}/auth/signup/mobile
+Content-Type: application/json
+
+{
+  "mobile": "771234567",
+  "termsAccepted": false
+}
+
+### Test: Weak password (should fail)
+POST {{baseUrl}}/auth/signup/set-password
+Content-Type: application/json
+
+{
+  "mobile": "771234567",
+  "password": "weak",
+  "confirmPassword": "weak"
+}
+
+### Test: Password mismatch (should fail)
+POST {{baseUrl}}/auth/signup/set-password
+Content-Type: application/json
+
+{
+  "mobile": "771234567",
+  "password": "MyP@ssw0rd123",
+  "confirmPassword": "DifferentP@ss123"
+}
+
+### Portal Business — Categories L1 (public)
+GET {{baseUrl}}/portal-business/categories?kind=L1&parentId=root
+
+### Portal Business — Category children (paste an L1 id)
+# GET {{baseUrl}}/portal-business/categories?parentId={{l1CategoryId}}
+
+### Portal Business — Upload profile image (buyer JWT required)
+# POST {{baseUrl}}/portal-business/me/media?kind=profile
+# Authorization: Bearer {{token}}
+# Content-Type: multipart/form-data
